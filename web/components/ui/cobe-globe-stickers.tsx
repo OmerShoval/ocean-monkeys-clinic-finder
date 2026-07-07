@@ -14,6 +14,8 @@ interface GlobeStickersProps {
   className?: string
   speed?: number
   onMarkerClick?: (id: string) => void
+  frozen?: boolean
+  onDragStart?: () => void
 }
 
 const defaultMarkers: StickerMarker[] = [
@@ -40,6 +42,8 @@ export function GlobeStickers({
   className = "",
   speed = 0.003,
   onMarkerClick,
+  frozen = false,
+  onDragStart,
 }: GlobeStickersProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const pointerInteracting = useRef<{ x: number; y: number } | null>(null)
@@ -48,6 +52,8 @@ export function GlobeStickers({
   const thetaOffsetRef = useRef(0)
   const isPausedRef = useRef(false)
   const didDragRef = useRef(false)
+  const frozenRef = useRef(frozen)
+  frozenRef.current = frozen
 
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
     pointerInteracting.current = { x: e.clientX, y: e.clientY }
@@ -72,7 +78,10 @@ export function GlobeStickers({
       if (pointerInteracting.current !== null) {
         const dx = e.clientX - pointerInteracting.current.x
         const dy = e.clientY - pointerInteracting.current.y
-        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) didDragRef.current = true
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+          if (!didDragRef.current) onDragStart?.()
+          didDragRef.current = true
+        }
         dragOffset.current = {
           phi: dx / 300,
           theta: dy / 1000,
@@ -121,7 +130,7 @@ export function GlobeStickers({
       })
 
       function animate() {
-        if (!isPausedRef.current) phi += speed
+        if (!isPausedRef.current && !frozenRef.current) phi += speed
         globe!.update({
           phi: phi + phiOffsetRef.current + dragOffset.current.phi,
           theta: 0.25 + thetaOffsetRef.current + dragOffset.current.theta,
@@ -148,7 +157,7 @@ export function GlobeStickers({
       if (animationId) cancelAnimationFrame(animationId)
       if (globe) globe.destroy()
     }
-  }, [markers, speed])
+  }, [markers, speed, onDragStart])
 
   return (
     <div className={`relative aspect-square select-none ${className}`}>

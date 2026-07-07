@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
+import { useState } from "react";
 import { useLang } from "@/lib/lang-context";
 
 export type ViewId = "stage" | "destinations" | "trips" | "calendar";
@@ -18,12 +19,46 @@ export function BottomNav({
   active, onChange,
 }: { active: ViewId; onChange: (id: ViewId) => void }) {
   const { lang } = useLang();
+  const [hintVisible, setHintVisible] = useState(true);
+
+  const handleChange = (id: ViewId) => {
+    setHintVisible(false);
+    onChange(id);
+  };
 
   return (
     <div
-      className="fixed bottom-0 inset-x-0 z-50 flex justify-center px-4"
+      className="fixed bottom-0 inset-x-0 z-50 flex flex-col items-center px-4"
       style={{ paddingBottom: "max(16px, env(safe-area-inset-bottom))" }}
     >
+      {/* Explore hint */}
+      <AnimatePresence>
+        {hintVisible && (
+          <motion.div
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 4 }}
+            transition={{ delay: 1.2, duration: 0.5 }}
+            className="flex items-center gap-1.5 mb-2 pointer-events-none select-none"
+          >
+            <motion.span
+              animate={{ x: [0, 5, 0] }}
+              transition={{ duration: 1.4, repeat: 4, repeatDelay: 0.6, ease: "easeInOut" }}
+              className="text-[11px] font-semibold tracking-wide"
+              style={{ color: "var(--ink-muted)" }}
+            >
+              {lang === "he" ? "← חקור" : "Explore"}
+            </motion.span>
+            <motion.span
+              animate={{ x: [0, 5, 0] }}
+              transition={{ duration: 1.4, repeat: 4, repeatDelay: 0.6, ease: "easeInOut" }}
+              style={{ color: "var(--ink-muted)", fontSize: 13, lineHeight: 1 }}
+            >
+              →
+            </motion.span>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <motion.nav
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -43,7 +78,7 @@ export function BottomNav({
             <motion.button
               key={item.id}
               whileTap={{ scale: 0.91 }}
-              onClick={() => onChange(item.id)}
+              onClick={() => handleChange(item.id)}
               aria-label={lang === "he" ? item.labelHe : item.labelEn}
               className="relative flex items-center rounded-full h-11 cursor-pointer border-0 outline-none select-none"
               style={{

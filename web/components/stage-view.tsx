@@ -15,13 +15,27 @@ const CLINIC_MARKERS = [
   { id: "srilanka1",  location: [ 5.97,   80.36] as [number, number], sticker: "🦁" },
 ];
 
-/* ── Detail sheet ── */
-function DetailSheet({ clinic, onClose }: { clinic: Clinic; onClose: () => void }) {
+type CardState = "mini" | "expanded";
+
+/* ── Floating Card ── */
+function FloatingCard({
+  clinic,
+  cardState,
+  onExpand,
+  onCollapse,
+  onClose,
+}: {
+  clinic: Clinic;
+  cardState: CardState;
+  onExpand: () => void;
+  onCollapse: () => void;
+  onClose: () => void;
+}) {
   const { lang } = useLang();
 
   const S_LABEL: Record<string, string> = lang === "he"
-    ? { open: "מקומות פנויים", full: "מלא — רשימת המתנה", soon: "נפתח בקרוב" }
-    : { open: "Spots available", full: "Full — Waitlist", soon: "Coming soon" };
+    ? { open: "מקומות פנויים", full: "רשימת המתנה", soon: "בקרוב" }
+    : { open: "Spots open", full: "Waitlist", soon: "Coming soon" };
   const S_BG: Record<string, string> = {
     open: "var(--open-bg)", full: "var(--full-bg)", soon: "var(--soon-bg)",
   };
@@ -37,170 +51,192 @@ function DetailSheet({ clinic, onClose }: { clinic: Clinic; onClose: () => void 
     : { beginner: "🟢 Beginner", intermediate: "🟡 Intermediate", advanced: "🔴 Advanced" };
 
   return (
-    <>
-      {/* Backdrop */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.22 }}
-        className="fixed inset-0 z-40"
-        style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(8px)" }}
-        onClick={onClose}
-      />
-
-      {/* Sheet */}
-      <motion.div
-        initial={{ y: "100%" }}
-        animate={{ y: 0 }}
-        exit={{ y: "100%" }}
-        transition={{ type: "spring", stiffness: 480, damping: 40 }}
-        className="fixed inset-x-0 bottom-0 z-50 overflow-hidden"
-        style={{
-          borderRadius: "28px 28px 0 0",
-          background: "#fff",
-          maxHeight: "90vh",
-          paddingBottom: "max(20px, env(safe-area-inset-bottom))",
-        }}
-      >
-        {/* Drag handle */}
-        <div className="flex justify-center pt-3 pb-1">
-          <div className="w-10 h-1 rounded-full" style={{ background: "var(--line)" }} />
-        </div>
-
-        {/* Hero image */}
-        <div
-          className="relative mx-4 overflow-hidden"
-          style={{ height: 260, borderRadius: 20, background: "#111" }}
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 60, scale: 0.92 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 48, scale: 0.94 }}
+      transition={{ type: "spring", stiffness: 460, damping: 36 }}
+      onClick={cardState === "mini" ? onExpand : onCollapse}
+      className="fixed z-40 overflow-hidden"
+      style={{
+        left: 0,
+        right: 0,
+        margin: "0 auto",
+        bottom: "calc(var(--nav-pad) + 8px)",
+        width: "min(360px, calc(100vw - 32px))",
+        borderRadius: 24,
+        background: "rgba(255,255,255,0.97)",
+        backdropFilter: "blur(24px)",
+        WebkitBackdropFilter: "blur(24px)",
+        boxShadow: "0 12px 48px rgba(0,0,0,0.22), 0 2px 8px rgba(0,0,0,0.10)",
+        cursor: "pointer",
+        direction: lang === "he" ? "rtl" : "ltr",
+      }}
+    >
+      {/* ── Mini state ── */}
+      {cardState === "mini" && (
+        <motion.div
+          key="mini"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="flex items-center gap-3 px-4 py-3.5"
         >
-          {/* Animated image zoom-in on open */}
-          <motion.img
-            src={clinic.image}
-            alt={lang === "he" ? clinic.nameHe : clinic.name}
-            className="absolute inset-0 w-full h-full object-cover"
-            initial={{ scale: 1.12 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          />
-
-          {/* Gradient overlays */}
+          {/* Small thumbnail */}
           <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.3) 55%, transparent 100%)",
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background: `linear-gradient(to bottom, transparent 55%, ${clinic.accentColor}22 100%)`,
-            }}
-          />
-
-          {/* Close button */}
-          <button
-            onClick={onClose}
-            className="absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center text-white text-base border-0"
-            style={{ background: "rgba(0,0,0,0.40)", backdropFilter: "blur(10px)" }}
+            className="flex-shrink-0 overflow-hidden"
+            style={{ width: 52, height: 52, borderRadius: 14, background: "#111" }}
           >
-            ✕
-          </button>
+            <img
+              src={clinic.image}
+              alt=""
+              className="w-full h-full object-cover"
+            />
+          </div>
 
-          {/* Destination info over image */}
-          <div className="absolute inset-x-0 bottom-0 p-4" style={{ direction: lang === "he" ? "rtl" : "ltr" }}>
-            <div
-              className="text-white font-black text-xl leading-tight"
-              style={{ fontFamily: "var(--font-heebo)", textShadow: "0 1px 8px rgba(0,0,0,0.5)" }}
-            >
+          {/* Info */}
+          <div className="flex-1 min-w-0">
+            <div className="font-black text-[15px] leading-tight truncate" style={{ color: "#0a0a09" }}>
               {clinic.flag} {lang === "he" ? clinic.nameHe : clinic.name}
             </div>
-            <div className="text-white/75 text-sm mt-0.5">
-              📍 {lang === "he" ? clinic.locHe : clinic.loc}
-            </div>
-            <div className="mt-2">
-              <span
-                className="text-[11px] px-2.5 py-1 rounded-full text-white font-semibold inline-block"
-                style={{ background: "rgba(255,255,255,0.18)", backdropFilter: "blur(8px)" }}
-              >
-                📅 {lang === "he" ? clinic.datesHe : clinic.dates}
-              </span>
+            <div className="text-[12px] mt-0.5 truncate" style={{ color: "#888" }}>
+              📅 {lang === "he" ? clinic.datesHe : clinic.dates}
             </div>
           </div>
-        </div>
 
-        {/* Scrollable body */}
-        <div
-          className="scroll-y px-5 pt-4"
-          style={{ maxHeight: "calc(90vh - 300px)", direction: lang === "he" ? "rtl" : "ltr" }}
-        >
-          {/* Status + wave + level chips */}
-          <div className="flex items-center gap-2 flex-wrap mb-4">
+          {/* Status + expand hint */}
+          <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
             <span
-              className="text-xs font-bold px-3 py-1.5 rounded-full"
+              className="text-[10px] font-bold px-2 py-1 rounded-full"
               style={{ background: S_BG[clinic.status], color: S_FG[clinic.status] }}
             >
               {S_LABEL[clinic.status]}
             </span>
-            {clinic.waves.map((w) => (
-              <span
-                key={w}
-                className="text-xs px-2.5 py-1.5 rounded-full font-medium"
-                style={{ background: "var(--canvas-soft)", color: "var(--ink-2)" }}
+            <span className="text-[10px] font-medium" style={{ color: "#aaa" }}>
+              {lang === "he" ? "פתח ←" : "tap →"}
+            </span>
+          </div>
+        </motion.div>
+      )}
+
+      {/* ── Expanded state ── */}
+      {cardState === "expanded" && (
+        <motion.div
+          key="expanded"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+        >
+          {/* Hero image */}
+          <div className="relative overflow-hidden" style={{ height: 190, borderRadius: "24px 24px 0 0" }}>
+            <motion.img
+              src={clinic.image}
+              alt={lang === "he" ? clinic.nameHe : clinic.name}
+              className="absolute inset-0 w-full h-full object-cover"
+              initial={{ scale: 1.1 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            />
+            {/* Gradient */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background: "linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.15) 55%, transparent 100%)",
+              }}
+            />
+
+            {/* Close / collapse button */}
+            <button
+              onClick={(e) => { e.stopPropagation(); onClose(); }}
+              className="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center text-white text-sm border-0"
+              style={{ background: "rgba(0,0,0,0.38)", backdropFilter: "blur(8px)" }}
+            >
+              ✕
+            </button>
+
+            {/* Name + location overlay */}
+            <div className="absolute inset-x-0 bottom-0 p-4">
+              <div
+                className="text-white font-black text-lg leading-tight"
+                style={{ fontFamily: "var(--font-heebo)", textShadow: "0 1px 6px rgba(0,0,0,0.5)" }}
               >
-                {WAVE_LABELS[w]}
-              </span>
-            ))}
-            {clinic.levels.map((l) => (
-              <span
-                key={l}
-                className="text-xs px-2.5 py-1.5 rounded-full font-medium"
-                style={{ background: "var(--canvas-soft)", color: "var(--ink-2)" }}
-              >
-                {LEVEL_LABELS[l]}
-              </span>
-            ))}
+                {clinic.flag} {lang === "he" ? clinic.nameHe : clinic.name}
+              </div>
+              <div className="text-white/70 text-[12px] mt-0.5">
+                📍 {lang === "he" ? clinic.locHe : clinic.loc}
+              </div>
+            </div>
           </div>
 
-          {/* Description */}
-          <p
-            className="text-[15px] leading-relaxed mb-4"
-            style={{ color: "var(--ink-2)" }}
-          >
-            {lang === "he" ? clinic.descHe : clinic.desc}
-          </p>
-
-          {/* Tags */}
-          <div className="flex flex-wrap gap-2 mb-6">
-            {(lang === "he" ? clinic.tagsHe : clinic.tags).map((tag) => (
+          {/* Info body */}
+          <div className="px-4 pt-3 pb-4" onClick={(e) => e.stopPropagation()}>
+            {/* Chips row */}
+            <div className="flex flex-wrap gap-1.5 mb-3">
               <span
-                key={tag}
-                className="text-[11px] font-bold px-3 py-1.5 rounded-full"
+                className="text-[11px] font-bold px-2.5 py-1 rounded-full"
+                style={{ background: S_BG[clinic.status], color: S_FG[clinic.status] }}
+              >
+                {S_LABEL[clinic.status]}
+              </span>
+              <span
+                className="text-[11px] px-2.5 py-1 rounded-full font-medium"
                 style={{ background: "var(--canvas-soft)", color: "var(--ink-2)" }}
               >
-                {tag}
+                📅 {lang === "he" ? clinic.datesHe : clinic.dates}
               </span>
-            ))}
-          </div>
-        </div>
+              {clinic.waves.slice(0, 2).map((w) => (
+                <span
+                  key={w}
+                  className="text-[11px] px-2.5 py-1 rounded-full font-medium"
+                  style={{ background: "var(--canvas-soft)", color: "var(--ink-2)" }}
+                >
+                  {WAVE_LABELS[w]}
+                </span>
+              ))}
+              {clinic.levels.slice(0, 1).map((l) => (
+                <span
+                  key={l}
+                  className="text-[11px] px-2.5 py-1 rounded-full font-medium"
+                  style={{ background: "var(--canvas-soft)", color: "var(--ink-2)" }}
+                >
+                  {LEVEL_LABELS[l]}
+                </span>
+              ))}
+            </div>
 
-        {/* CTA */}
-        <div className="px-5 pt-2">
-          <a
-            href={wa(clinic.waMsg)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 w-full rounded-2xl py-4 text-white font-black text-base no-underline"
-            style={{ background: clinic.gradient }}
-          >
-            💬{" "}
-            {clinic.status === "full"
-              ? lang === "he" ? "הצטרפות לרשימת המתנה" : "Join Waitlist"
-              : lang === "he" ? "שלח הודעה לעומר" : "Message Omer"}
-          </a>
-        </div>
-      </motion.div>
-    </>
+            {/* Short description */}
+            <p
+              className="text-[13px] leading-relaxed mb-3 line-clamp-2"
+              style={{ color: "var(--ink-2)" }}
+            >
+              {lang === "he" ? clinic.descHe : clinic.desc}
+            </p>
+
+            {/* CTA */}
+            <a
+              href={wa(clinic.waMsg)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 w-full rounded-2xl py-3 text-white font-black text-[13px] no-underline"
+              style={{ background: clinic.gradient }}
+            >
+              💬{" "}
+              {clinic.status === "full"
+                ? lang === "he" ? "הצטרפות לרשימת המתנה" : "Join Waitlist"
+                : lang === "he" ? "שלח הודעה לעומר" : "Message Omer"}
+            </a>
+
+            {/* Collapse hint */}
+            <div className="text-center mt-2 text-[10px]" style={{ color: "#bbb" }}>
+              {lang === "he" ? "לחץ על הכרטיס או הזז את הגלובוס כדי למזער" : "tap card or spin globe to minimize"}
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </motion.div>
   );
 }
 
@@ -208,10 +244,29 @@ function DetailSheet({ clinic, onClose }: { clinic: Clinic; onClose: () => void 
 export function StageView() {
   const { lang } = useLang();
   const [selected, setSelected] = useState<Clinic | null>(null);
+  const [cardState, setCardState] = useState<CardState>("mini");
 
   const handleMarkerClick = (id: string) => {
     const clinic = CLINICS.find((c) => c.id === id);
-    if (clinic) setSelected(clinic);
+    if (clinic) {
+      setSelected(clinic);
+      setCardState("mini");
+    }
+  };
+
+  const handleClose = () => {
+    setSelected(null);
+    setCardState("mini");
+  };
+
+  const handleGlobeDrag = () => {
+    if (selected) {
+      if (cardState === "expanded") {
+        setCardState("mini");
+      } else {
+        setSelected(null);
+      }
+    }
   };
 
   return (
@@ -288,6 +343,8 @@ export function StageView() {
             markers={CLINIC_MARKERS}
             onMarkerClick={handleMarkerClick}
             speed={0.004}
+            frozen={!!selected}
+            onDragStart={handleGlobeDrag}
           />
         </motion.div>
       </div>
@@ -315,9 +372,17 @@ export function StageView() {
         {lang === "he" ? "👆 לחץ על הסמל לפרטי הטיול" : "👆 Tap a marker to explore the trip"}
       </motion.div>
 
+      {/* Floating card */}
       <AnimatePresence>
         {selected && (
-          <DetailSheet key="sheet" clinic={selected} onClose={() => setSelected(null)} />
+          <FloatingCard
+            key="card"
+            clinic={selected}
+            cardState={cardState}
+            onExpand={() => setCardState("expanded")}
+            onCollapse={() => setCardState("mini")}
+            onClose={handleClose}
+          />
         )}
       </AnimatePresence>
     </div>
