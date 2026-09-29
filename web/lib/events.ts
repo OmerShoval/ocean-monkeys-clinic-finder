@@ -15,20 +15,14 @@ export interface CalEvent {
   image: string;
 }
 
-/** Ranges that have no clinic entry of their own borrow a sibling's details. */
-const EXTRA: Record<string, { clinicId: string; name: string; nameHe: string }> = {
-  srilanka2: { clinicId: "srilanka1", name: "Sri Lanka South Coast (Window 2)", nameHe: "סרי לנקה — חוף דרום (חלון שני)" },
-};
-
 export const EVENTS: CalEvent[] = CLINIC_RANGES.flatMap((r) => {
-  const extra = EXTRA[r.id];
-  const c = CLINICS.find((x) => x.id === (extra?.clinicId ?? r.id));
+  const c = CLINICS.find((x) => x.id === r.id);
   if (!c) return [];
   return [{
     id: r.id,
     clinicId: c.id,
-    name: extra?.name ?? c.name,
-    nameHe: extra?.nameHe ?? c.nameHe,
+    name: c.name,
+    nameHe: c.nameHe,
     flag: c.flag,
     start: r.start,
     end: r.end,

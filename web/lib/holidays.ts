@@ -47,12 +47,14 @@ export const HOLIDAYS: Holiday[] = [
   { date: "2026-10-27", label: "Philippines W2 — end", labelHe: "פיליפינים חלון 2 מסתיים", kind: "clinic", emoji: "🏄" },
   { date: "2026-11-13", label: "El Salvador — start", labelHe: "אל סלבדור מתחיל", kind: "clinic", emoji: "🌊" },
   { date: "2026-11-23", label: "El Salvador — end", labelHe: "אל סלבדור מסתיים", kind: "clinic", emoji: "🌊" },
-  { date: "2027-01-05", label: "Mexico — start", labelHe: "מקסיקו מתחיל", kind: "clinic", emoji: "🏄" },
-  { date: "2027-01-15", label: "Mexico — end", labelHe: "מקסיקו מסתיים", kind: "clinic", emoji: "🏄" },
+  { date: "2026-11-28", label: "Mexico W1 — start", labelHe: "מקסיקו חלון 1 מתחיל", kind: "clinic", emoji: "🏄" },
+  { date: "2026-12-15", label: "Mexico W1 — end", labelHe: "מקסיקו חלון 1 מסתיים", kind: "clinic", emoji: "🏄" },
+  { date: "2026-12-15", label: "Mexico W2 — start", labelHe: "מקסיקו חלון 2 מתחיל", kind: "clinic", emoji: "🏄" },
+  { date: "2026-12-26", label: "Mexico W2 — end", labelHe: "מקסיקו חלון 2 מסתיים", kind: "clinic", emoji: "🏄" },
   { date: "2027-01-14", label: "Sri Lanka W1 — start", labelHe: "סרי לנקה חלון 1 מתחיל", kind: "clinic", emoji: "🌊" },
   { date: "2027-01-23", label: "Sri Lanka W1 — end", labelHe: "סרי לנקה חלון 1 מסתיים", kind: "clinic", emoji: "🌊" },
   { date: "2027-01-30", label: "Sri Lanka W2 — start", labelHe: "סרי לנקה חלון 2 מתחיל", kind: "clinic", emoji: "🌊" },
-  { date: "2027-02-08", label: "Sri Lanka W2 — end", labelHe: "סרי לנקה חלון 2 מסתיים", kind: "clinic", emoji: "🌊" },
+  { date: "2027-02-07", label: "Sri Lanka W2 — end", labelHe: "סרי לנקה חלון 2 מסתיים", kind: "clinic", emoji: "🌊" },
 ];
 
 export function holidaysForDate(date: string): Holiday[] {
@@ -76,7 +78,8 @@ export const CLINIC_RANGES = [
   { id: "phil1",    start: "2026-10-03", end: "2026-10-13", color: "#10b870" },
   { id: "phil2",    start: "2026-10-17", end: "2026-10-27", color: "#2060c8" },
   { id: "elsalvador", start: "2026-11-13", end: "2026-11-23", color: "#e06010" },
-  { id: "mexico",   start: "2027-01-05", end: "2027-01-15", color: "#c030c0" },
+  { id: "mexico",   start: "2026-11-28", end: "2026-12-15", color: "#c030c0" },
+  { id: "mexico2",  start: "2026-12-15", end: "2026-12-26", color: "#e0407a" },
   { id: "srilanka1", start: "2027-01-14", end: "2027-01-23", color: "#e07820" },
-  { id: "srilanka2", start: "2027-01-30", end: "2027-02-08", color: "#4060d8" },
+  { id: "srilanka2", start: "2027-01-30", end: "2027-02-07", color: "#4060d8" },
 ];

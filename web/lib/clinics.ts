@@ -6,7 +6,7 @@ export type ClinicStatus = "open" | "full" | "soon";
 export type Level = "beginner" | "intermediate" | "advanced";
 export type WaveType = "mellow" | "point" | "reef";
 export type BoardType = "longboard" | "shortboard" | "any";
-export type Season = "sep" | "oct" | "nov" | "jan";
+export type Season = "sep" | "oct" | "nov" | "dec" | "jan" | "feb";
 
 export interface Clinic {
   id: string;
@@ -139,27 +139,52 @@ export const CLINICS: Clinic[] = [
   },
   {
     id: "mexico",
-    name: "Saladita Longboard Retreat",
-    nameHe: "סלאדיטה — ריטריט לונגבורד",
+    name: "Saladita Longboard Retreat (Window 1)",
+    nameHe: "סלאדיטה — ריטריט לונגבורד (חלון ראשון)",
     loc: "Saladita, Guerrero, Mexico",
     locHe: "סלאדיטה, גררו, מקסיקו",
     flag: "🇲🇽",
-    dates: "Jan 5–15, 2027",
-    datesHe: "5–15 ינואר 2027",
-    start: "2027-01-05",
-    end: "2027-01-15",
-    season: ["jan"],
+    dates: "Nov 28 – Dec 15, 2026",
+    datesHe: "28 בנובמבר – 15 בדצמבר 2026",
+    start: "2026-11-28",
+    end: "2026-12-15",
+    season: ["nov", "dec"],
     levels: ["beginner", "intermediate"],
     waves: ["mellow", "point"],
     boards: ["longboard", "any"],
-    desc: "One of Mexico's premier point breaks — built for longboarding. 10 nights in a modern beachfront villa with chef meals and a lap pool.",
-    descHe: "אחת מהפוינטברייקים הטובים במקסיקו — נבנה ללונגבורד. 10 לילות בווילה מודרנית על חוף הים עם שף ובריכה.",
+    desc: "One of Mexico's premier point breaks — built for longboarding. Nights in a modern beachfront villa with chef meals and a lap pool.",
+    descHe: "אחת מהפוינטברייקים הטובים במקסיקו — נבנה ללונגבורד. לינה בווילה מודרנית על חוף הים עם שף ובריכה.",
     tags: ["Longboard paradise", "Villa stay", "Chef meals"],
     tagsHe: ["גן עדן ללונגבורד", "ווילה על הים", "שף"],
     status: "open",
     gradient: "linear-gradient(145deg, #1e0a30 0%, #6a1a80 60%, #c030c0 100%)",
     accentColor: "#c030c0",
-    waMsg: "שלום עומר, אני מעוניין/ת לשמוע עוד על טיול גלישה למקסיקו – סלאדיטה (5–15 ינואר 2027) 🏄",
+    waMsg: "שלום עומר, אני מעוניין/ת לשמוע עוד על טיול גלישה למקסיקו – סלאדיטה, חלון ראשון (28/11–15/12/2026) 🏄",
+    image: "/images/mexico.jpg",
+  },
+  {
+    id: "mexico2",
+    name: "Saladita Longboard Retreat (Window 2)",
+    nameHe: "סלאדיטה — ריטריט לונגבורד (חלון שני)",
+    loc: "Saladita, Guerrero, Mexico",
+    locHe: "סלאדיטה, גררו, מקסיקו",
+    flag: "🇲🇽",
+    dates: "Dec 15–26, 2026",
+    datesHe: "15–26 בדצמבר 2026",
+    start: "2026-12-15",
+    end: "2026-12-26",
+    season: ["dec"],
+    levels: ["beginner", "intermediate"],
+    waves: ["mellow", "point"],
+    boards: ["longboard", "any"],
+    desc: "One of Mexico's premier point breaks — built for longboarding. Nights in a modern beachfront villa with chef meals and a lap pool.",
+    descHe: "אחת מהפוינטברייקים הטובים במקסיקו — נבנה ללונגבורד. לינה בווילה מודרנית על חוף הים עם שף ובריכה.",
+    tags: ["Longboard paradise", "Villa stay", "Chef meals"],
+    tagsHe: ["גן עדן ללונגבורד", "ווילה על הים", "שף"],
+    status: "open",
+    gradient: "linear-gradient(145deg, #2e0a1c 0%, #8a1a50 60%, #e0407a 100%)",
+    accentColor: "#e0407a",
+    waMsg: "שלום עומר, אני מעוניין/ת לשמוע עוד על טיול גלישה למקסיקו – סלאדיטה, חלון שני (15/12–26/12/2026) 🏄",
     image: "/images/mexico.jpg",
   },
   {
@@ -187,13 +212,40 @@ export const CLINICS: Clinic[] = [
     waMsg: "שלום עומר, אני מעוניין/ת לשמוע עוד על טיול גלישה לסרי לנקה – חלון ראשון (14–23 ינואר 2027) 🌊",
     image: "/images/sri-lanka.jpg",
   },
+  {
+    id: "srilanka2",
+    name: "Sri Lanka South Coast (Window 2)",
+    nameHe: "סרי לנקה — חוף דרום (חלון שני)",
+    loc: "Ahangama / Mirissa, Sri Lanka",
+    locHe: "אהנגמה / מיריסה, סרי לנקה",
+    flag: "🇱🇰",
+    dates: "Jan 30 – Feb 7, 2027",
+    datesHe: "30 בינואר – 7 בפברואר 2027",
+    start: "2027-01-30",
+    end: "2027-02-07",
+    season: ["jan", "feb"],
+    levels: ["beginner", "intermediate"],
+    waves: ["mellow", "point"],
+    boards: ["longboard", "shortboard", "any"],
+    desc: "The friendliest waves we run. Soft beach breaks for first turns, playful points for longboarding, plus an overnight in the Ella highlands.",
+    descHe: "הגלים הידידותיים ביותר שלנו. בריכות חול לתורות ראשונות, פוינטים ללונגבורד, ולינה בהרי אלה.",
+    tags: ["Beginner-friendly", "Ella overnight", "Nature & culture"],
+    tagsHe: ["ידידותי למתחילים", "לינה באלה", "טבע ותרבות"],
+    status: "open",
+    gradient: "linear-gradient(145deg, #0a1030 0%, #1a2c80 60%, #4060d8 100%)",
+    accentColor: "#4060d8",
+    waMsg: "שלום עומר, אני מעוניין/ת לשמוע עוד על טיול גלישה לסרי לנקה – חלון שני (30 בינואר – 7 בפברואר 2027) 🌊",
+    image: "/images/sri-lanka.jpg",
+  },
 ];
 
 export const SEASON_LABEL: Record<Season, string> = {
   sep: "ספטמבר 2026",
   oct: "אוקטובר 2026",
   nov: "נובמבר 2026",
+  dec: "דצמבר 2026",
   jan: "ינואר 2027",
+  feb: "פברואר 2027",
 };
 
 /** One place on the globe. Several trips can share a destination. */
@@ -209,9 +261,9 @@ export interface Destination {
 export const DESTINATIONS: Destination[] = [
   { id: "indonesia",   country: "Indonesia",   countryHe: "אינדונזיה",  flag: "🇮🇩", location: [-1.50,   99.80], clinicIds: ["mentawai"] },
   { id: "philippines", country: "Philippines", countryHe: "פיליפינים",  flag: "🇵🇭", location: [ 9.85,  126.05], clinicIds: ["phil1", "phil2"] },
-  { id: "srilanka",    country: "Sri Lanka",   countryHe: "סרי לנקה",   flag: "🇱🇰", location: [ 5.97,   80.36], clinicIds: ["srilanka1"] },
+  { id: "srilanka",    country: "Sri Lanka",   countryHe: "סרי לנקה",   flag: "🇱🇰", location: [ 5.97,   80.36], clinicIds: ["srilanka1", "srilanka2"] },
   { id: "elsalvador",  country: "El Salvador", countryHe: "אל סלבדור",  flag: "🇸🇻", location: [13.70,  -89.20], clinicIds: ["elsalvador"] },
-  { id: "mexico",      country: "Mexico",      countryHe: "מקסיקו",     flag: "🇲🇽", location: [17.70, -101.50], clinicIds: ["mexico"] },
+  { id: "mexico",      country: "Mexico",      countryHe: "מקסיקו",     flag: "🇲🇽", location: [17.70, -101.50], clinicIds: ["mexico", "mexico2"] },
 ];
 
 export const destinationOf = (clinicId: string) =>
