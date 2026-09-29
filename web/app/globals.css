@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 :root {
   /* ── Palette ── */
@@ -38,10 +39,19 @@
 
 @theme inline {
   --font-heebo: var(--font-heebo);
+
+  /* shadcn-style tokens, mapped onto this palette */
+  --color-background:       var(--canvas);
+  --color-foreground:       var(--ink);
+  --color-muted:            var(--canvas-soft);
+  --color-muted-foreground: var(--ink-muted);
+  --color-ring:             var(--ink-faint);
 }
 
-/* ── Reset ── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* ── Reset ── (layered, so Tailwind's spacing utilities still win) */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+}
 
 html {
   -webkit-font-smoothing: antialiased;

@@ -4,14 +4,13 @@ import { motion, AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { useLang } from "@/lib/lang-context";
 
-export type ViewId = "stage" | "destinations" | "trips" | "calendar";
+export type ViewId = "stage" | "destinations" | "calendar";
 
 interface NavItem { id: ViewId; emoji: string; labelHe: string; labelEn: string }
 
 const NAV: NavItem[] = [
   { id: "stage",        emoji: "🌊", labelHe: "בית",     labelEn: "Home"     },
   { id: "destinations", emoji: "🗺️",  labelHe: "יעדים",   labelEn: "Spots"    },
-  { id: "trips",        emoji: "🎫", labelHe: "טיולים",  labelEn: "Trips"    },
   { id: "calendar",     emoji: "📅", labelHe: "לוח שנה", labelEn: "Calendar" },
 ];
 

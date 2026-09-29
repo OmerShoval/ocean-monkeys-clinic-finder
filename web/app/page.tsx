@@ -5,11 +5,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { BottomNav, type ViewId } from "@/components/bottom-nav";
 import { StageView }      from "@/components/stage-view";
 import { CategoriesView } from "@/components/categories-view";
-import { EventsGrid }     from "@/components/events-grid";
 import { CalendarView }   from "@/components/calendar-view";
 import { LangProvider, useLang } from "@/lib/lang-context";
 
-const ORDER: ViewId[] = ["stage", "destinations", "trips", "calendar"];
+const ORDER: ViewId[] = ["stage", "destinations", "calendar"];
 
 function LangToggle() {
   const { lang, setLang } = useLang();
@@ -58,7 +57,6 @@ function AppShell() {
         >
           {view === "stage"        && <StageView />}
           {view === "destinations" && <CategoriesView />}
-          {view === "trips"        && <EventsGrid />}
           {view === "calendar"     && <CalendarView />}
         </motion.div>
       </AnimatePresence>

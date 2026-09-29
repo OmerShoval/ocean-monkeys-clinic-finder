@@ -17,6 +17,9 @@ export interface Clinic {
   flag: string;
   dates: string;
   datesHe: string;
+  /** ISO "YYYY-MM-DD", inclusive */
+  start: string;
+  end: string;
   season: Season[];
   levels: Level[];
   waves: WaveType[];
@@ -43,6 +46,8 @@ export const CLINICS: Clinic[] = [
     flag: "🇮🇩",
     dates: "Sep 1–12, 2026",
     datesHe: "1–12 ספטמבר 2026",
+    start: "2026-09-01",
+    end: "2026-09-12",
     season: ["sep"],
     levels: ["intermediate", "advanced"],
     waves: ["reef"],
@@ -66,6 +71,8 @@ export const CLINICS: Clinic[] = [
     flag: "🇵🇭",
     dates: "Oct 3–13, 2026",
     datesHe: "3–13 אוקטובר 2026",
+    start: "2026-10-03",
+    end: "2026-10-13",
     season: ["oct"],
     levels: ["beginner", "intermediate", "advanced"],
     waves: ["reef", "mellow"],
@@ -89,6 +96,8 @@ export const CLINICS: Clinic[] = [
     flag: "🇵🇭",
     dates: "Oct 17–27, 2026",
     datesHe: "17–27 אוקטובר 2026",
+    start: "2026-10-17",
+    end: "2026-10-27",
     season: ["oct"],
     levels: ["intermediate", "advanced"],
     waves: ["reef"],
@@ -112,6 +121,8 @@ export const CLINICS: Clinic[] = [
     flag: "🇸🇻",
     dates: "Nov 13–23, 2026",
     datesHe: "13–23 נובמבר 2026",
+    start: "2026-11-13",
+    end: "2026-11-23",
     season: ["nov"],
     levels: ["beginner", "intermediate", "advanced"],
     waves: ["point", "mellow"],
@@ -135,6 +146,8 @@ export const CLINICS: Clinic[] = [
     flag: "🇲🇽",
     dates: "Jan 5–15, 2027",
     datesHe: "5–15 ינואר 2027",
+    start: "2027-01-05",
+    end: "2027-01-15",
     season: ["jan"],
     levels: ["beginner", "intermediate"],
     waves: ["mellow", "point"],
@@ -158,6 +171,8 @@ export const CLINICS: Clinic[] = [
     flag: "🇱🇰",
     dates: "Jan 14–23, 2027",
     datesHe: "14–23 ינואר 2027",
+    start: "2027-01-14",
+    end: "2027-01-23",
     season: ["jan"],
     levels: ["beginner", "intermediate"],
     waves: ["mellow", "point"],
@@ -180,3 +195,27 @@ export const SEASON_LABEL: Record<Season, string> = {
   nov: "נובמבר 2026",
   jan: "ינואר 2027",
 };
+
+/** One place on the globe. Several trips can share a destination. */
+export interface Destination {
+  id: string;
+  country: string;
+  countryHe: string;
+  flag: string;
+  location: [number, number];
+  clinicIds: string[];
+}
+
+export const DESTINATIONS: Destination[] = [
+  { id: "indonesia",   country: "Indonesia",   countryHe: "אינדונזיה",  flag: "🇮🇩", location: [-1.50,   99.80], clinicIds: ["mentawai"] },
+  { id: "philippines", country: "Philippines", countryHe: "פיליפינים",  flag: "🇵🇭", location: [ 9.85,  126.05], clinicIds: ["phil1", "phil2"] },
+  { id: "srilanka",    country: "Sri Lanka",   countryHe: "סרי לנקה",   flag: "🇱🇰", location: [ 5.97,   80.36], clinicIds: ["srilanka1"] },
+  { id: "elsalvador",  country: "El Salvador", countryHe: "אל סלבדור",  flag: "🇸🇻", location: [13.70,  -89.20], clinicIds: ["elsalvador"] },
+  { id: "mexico",      country: "Mexico",      countryHe: "מקסיקו",     flag: "🇲🇽", location: [17.70, -101.50], clinicIds: ["mexico"] },
+];
+
+export const destinationOf = (clinicId: string) =>
+  DESTINATIONS.find((d) => d.clinicIds.includes(clinicId));
+
+export const clinicsOf = (d: Destination) =>
+  d.clinicIds.map((id) => CLINICS.find((c) => c.id === id)!).filter(Boolean);
