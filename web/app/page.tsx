@@ -1,49 +1,120 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { CircleHelp } from "lucide-react";
 import { BottomNav, type ViewId } from "@/components/bottom-nav";
 import { StageView }      from "@/components/stage-view";
 import { CategoriesView } from "@/components/categories-view";
 import { CalendarView }   from "@/components/calendar-view";
+import { DestinationSheet } from "@/components/destination-sheet";
+import { Onboarding, type OnboardingMode } from "@/components/onboarding/onboarding";
+import { DESTINATIONS } from "@/lib/clinics";
 import { LangProvider, useLang } from "@/lib/lang-context";
 
 const ORDER: ViewId[] = ["stage", "destinations", "calendar"];
+/** Set once a visitor has met the welcome screen, so it greets them only once. */
+const SEEN_KEY = "om:onboarded";
 
-function LangToggle() {
+const roundBtn: React.CSSProperties = {
+  width:                44,
+  height:               44,
+  background:           "rgba(255,255,255,0.88)",
+  backdropFilter:       "blur(16px)",
+  WebkitBackdropFilter: "blur(16px)",
+  boxShadow:            "0 2px 12px rgba(0,0,0,0.14)",
+  color:                "var(--ink)",
+};
+
+/** Language switch and the "show me around again" button, top corner. */
+function TopControls({ onHelp }: { onHelp: () => void }) {
   const { lang, setLang } = useLang();
+  const he = lang === "he";
   return (
-    <button
-      onClick={() => setLang(lang === "he" ? "en" : "he")}
-      className="fixed z-50 flex items-center justify-center rounded-full text-[12px] font-black border-0 cursor-pointer select-none"
-      style={{
-        top:                  "max(18px, calc(env(safe-area-inset-top) + 12px))",
-        left:                 16,
-        width:                44,
-        height:               44,
-        background:           "rgba(255,255,255,0.88)",
-        backdropFilter:       "blur(16px)",
-        WebkitBackdropFilter: "blur(16px)",
-        boxShadow:            "0 2px 12px rgba(0,0,0,0.14)",
-        color:                "#0a0a09",
-        letterSpacing:        "0.02em",
-      }}
+    <div
+      data-tour="top-controls"
+      className="fixed z-50 flex items-center gap-2"
+      style={{ top: "max(18px, calc(env(safe-area-inset-top) + 12px))", left: 16, direction: "ltr" }}
     >
-      {lang === "he" ? "EN" : "עב"}
-    </button>
+      <button
+        onClick={() => setLang(he ? "en" : "he")}
+        aria-label={he ? "Switch to English" : "עברית"}
+        className="flex items-center justify-center rounded-full text-[12px] font-black border-0 cursor-pointer select-none tracking-[0.02em]"
+        style={roundBtn}
+      >
+        {he ? "EN" : "עב"}
+      </button>
+      <button
+        onClick={onHelp}
+        aria-label={he ? "סיור והמלצה" : "Tour and recommendation"}
+        className="flex items-center justify-center rounded-full border-0 cursor-pointer select-none"
+        style={roundBtn}
+      >
+        <CircleHelp className="size-[19px]" strokeWidth={2.2} />
+      </button>
+    </div>
   );
 }
 
 function AppShell() {
   const [view, setView] = useState<ViewId>("stage");
   const [prev, setPrev] = useState<ViewId>("stage");
+  /** Destination the globe is turned to. */
+  const [focusId, setFocusId] = useState<string | null>(null);
+  /** Destination whose sheet is open over the globe. */
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [mode, setMode] = useState<OnboardingMode>("none");
+  const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const handleChange = (next: ViewId) => { setPrev(view); setView(next); };
+  const clearTimer = () => { if (openTimer.current) clearTimeout(openTimer.current); };
+
+  const go = (next: ViewId) => {
+    setPrev(view);
+    setView(next);
+    // The globe lets go of its destination when you leave it.
+    if (next !== "stage") { clearTimer(); setFocusId(null); setOpenId(null); }
+  };
+
+  /** Turn the globe to a destination, then open its sheet once it has landed. */
+  const reveal = useCallback((id: string, delay = 700) => {
+    clearTimer();
+    setFocusId(id);
+    if (delay <= 0) setOpenId(id);
+    else openTimer.current = setTimeout(() => setOpenId(id), delay);
+  }, []);
+
+  const release = useCallback(() => { clearTimer(); setFocusId(null); }, []);
+
+  /** Used by the tour: open a sheet (or close it) without waiting. */
+  const setSheet = useCallback((id: string | null) => {
+    clearTimer();
+    setFocusId(id);
+    setOpenId(id);
+  }, []);
+
+  // First visit: let the globe arrive, then greet. `?welcome` always greets.
+  useEffect(() => {
+    const forced = new URLSearchParams(window.location.search).has("welcome");
+    let seen = false;
+    try { seen = !!window.localStorage.getItem(SEEN_KEY); } catch { /* private mode */ }
+    if (seen && !forced) return;
+    const t = setTimeout(() => setMode("welcome"), 900);
+    return () => { clearTimeout(t); clearTimer(); };
+  }, []);
+
+  const changeMode = useCallback((next: OnboardingMode) => {
+    if (next !== "welcome") {
+      try { window.localStorage.setItem(SEEN_KEY, "1"); } catch { /* private mode */ }
+    }
+    setMode(next);
+  }, []);
+
   const dir = ORDER.indexOf(view) >= ORDER.indexOf(prev) ? 1 : -1;
+  const open = DESTINATIONS.find((d) => d.id === openId);
 
   return (
     <div className="fixed inset-0 overflow-hidden" style={{ background: "var(--canvas)" }}>
-      <LangToggle />
+      <TopControls onHelp={() => changeMode("welcome")} />
 
       <AnimatePresence mode="wait" custom={dir}>
         <motion.div
@@ -55,13 +126,38 @@ function AppShell() {
           transition={{ duration: 0.26, ease: [0.32, 0, 0.24, 1] }}
           className="absolute inset-0"
         >
-          {view === "stage"        && <StageView />}
+          {view === "stage" && (
+            <StageView
+              focusId={focusId}
+              frozen={!!focusId || !!openId}
+              onMarker={(id) => reveal(id, 0)}
+              onChip={(id) => reveal(id)}
+              onRelease={release}
+              onRecommend={() => changeMode("quiz")}
+            />
+          )}
           {view === "destinations" && <CategoriesView />}
           {view === "calendar"     && <CalendarView />}
         </motion.div>
       </AnimatePresence>
 
-      <BottomNav active={view} onChange={handleChange} />
+      <BottomNav active={view} onChange={go} />
+
+      {/* The globe's destination sheet lives here so the tour and the
+          recommendation can open it too. */}
+      <AnimatePresence>
+        {open && (
+          <DestinationSheet key={open.id} destination={open} onClose={() => setOpenId(null)} />
+        )}
+      </AnimatePresence>
+
+      <Onboarding
+        mode={mode}
+        onMode={changeMode}
+        onView={go}
+        onSheet={setSheet}
+        onReveal={(id) => { go("stage"); reveal(id, 900); }}
+      />
     </div>
   );
 }

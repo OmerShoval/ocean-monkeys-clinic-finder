@@ -1,22 +1,37 @@
 "use client";
 
-import { motion, AnimatePresence } from "motion/react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { DESTINATIONS, clinicsOf, type Destination } from "@/lib/clinics";
+import { motion } from "motion/react";
+import { useMemo } from "react";
+import { Sparkles } from "lucide-react";
+import { DESTINATIONS, clinicsOf } from "@/lib/clinics";
 import { useLang } from "@/lib/lang-context";
+import { CORAL } from "@/lib/tokens";
 import { GlobeStickers } from "@/components/ui/cobe-globe-stickers";
-import { DestinationSheet } from "@/components/destination-sheet";
+import SplitText from "@/components/reactbits/SplitText";
+import StarBorder from "@/components/reactbits/StarBorder";
 
-/* ── Stage view ── */
-export function StageView() {
+const H1_SIZE = "clamp(44px, 13vw, 68px)";
+
+/**
+ * Home: the globe. Which destination it faces and whether a sheet is open are
+ * owned by the page, so the tour and the recommendation can drive them too.
+ */
+export function StageView({
+  focusId, frozen, onMarker, onChip, onRelease, onRecommend,
+}: {
+  /** Destination the globe is turned to (chip or sticker). */
+  focusId: string | null;
+  frozen: boolean;
+  /** A flag on the globe was tapped. */
+  onMarker: (id: string) => void;
+  /** A destination chip was tapped: turn first, then open. */
+  onChip: (id: string) => void;
+  /** The visitor grabbed the globe. */
+  onRelease: () => void;
+  onRecommend: () => void;
+}) {
   const { lang } = useLang();
   const he = lang === "he";
-  /** Destination the globe is turned to (chip or sticker). */
-  const [focusId, setFocusId] = useState<string | null>(null);
-  /** Destination whose popup is open. */
-  const [openId, setOpenId] = useState<string | null>(null);
-  const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (openTimer.current) clearTimeout(openTimer.current); }, []);
 
   const markers = useMemo(
     () => DESTINATIONS.map((d) => ({
@@ -28,27 +43,6 @@ export function StageView() {
     [he],
   );
 
-  const open: Destination | undefined = DESTINATIONS.find((d) => d.id === openId);
-
-  const handleMarkerClick = (id: string) => {
-    setFocusId(id);
-    setOpenId(id);
-  };
-
-  // A chip turns the globe first, then opens the popup once it has landed.
-  const handleChip = (id: string) => {
-    if (openTimer.current) clearTimeout(openTimer.current);
-    setFocusId(id);
-    openTimer.current = setTimeout(() => setOpenId(id), 700);
-  };
-
-  const handleClose = () => setOpenId(null);
-
-  const handleGlobeDrag = () => {
-    if (openTimer.current) clearTimeout(openTimer.current);
-    setFocusId(null);
-  };
-
   return (
     <div
       className="relative h-full flex flex-col items-center overflow-hidden"
@@ -59,40 +53,38 @@ export function StageView() {
         className="z-20 text-center px-4 pointer-events-none w-full"
         style={{ paddingTop: "max(52px, calc(var(--sat) + 40px))" }}
       >
+        <h1 className="font-black" style={{ fontSize: H1_SIZE, lineHeight: 1, letterSpacing: "-0.04em", color: "var(--ink)" }}>
+          <SplitText
+            tag="span"
+            text={he ? "בחר את" : "Choose"}
+            splitType="words"
+            effect="blur"
+            trigger="load"
+            delay={90}
+            duration={0.9}
+            className="!block"
+          />
+          <span style={{ display: "block", WebkitTextStroke: "2.5px var(--ink)", color: "transparent" }}>
+            <SplitText
+              tag="span"
+              text={he ? "הגל שלך" : "Your Wave"}
+              splitType="words"
+              effect="blur"
+              trigger="load"
+              delay={90}
+              duration={0.9}
+              className="!block"
+            />
+          </span>
+        </h1>
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.5, delay: 0.45 }}
+          className="mt-2.5 text-[12px] font-semibold tracking-wide"
+          style={{ color: "var(--ink-muted)" }}
         >
-          <div
-            className="font-black leading-none"
-            style={{
-              fontSize: "clamp(44px, 13vw, 68px)",
-              letterSpacing: "-0.03em",
-              color: "var(--ink)",
-              fontFamily: "var(--font-heebo)",
-            }}
-          >
-            {he ? "בחר את" : "Choose"}
-          </div>
-          <div
-            className="font-black leading-none"
-            style={{
-              fontSize: "clamp(44px, 13vw, 68px)",
-              letterSpacing: "-0.03em",
-              fontFamily: "var(--font-heebo)",
-              WebkitTextStroke: "2.5px var(--ink)",
-              color: "transparent",
-            }}
-          >
-            {he ? "הגל שלך" : "Your Wave"}
-          </div>
-          <div
-            className="mt-2 text-[12px] font-medium tracking-wide"
-            style={{ color: "var(--ink-muted)" }}
-          >
-            {he ? "סובב את הגלובוס • לחץ על דגל" : "Spin the globe • tap a flag"}
-          </div>
+          {he ? "סובב את הגלובוס • לחץ על דגל" : "Spin the globe • tap a flag"}
         </motion.div>
       </div>
 
@@ -111,6 +103,7 @@ export function StageView() {
         />
 
         <motion.div
+          data-tour="globe"
           className="relative"
           style={{ width: "min(80vw, 440px, 50vh)" }}
           initial={{ opacity: 0, scale: 0.82 }}
@@ -119,28 +112,28 @@ export function StageView() {
         >
           <GlobeStickers
             markers={markers}
-            onMarkerClick={handleMarkerClick}
+            onMarkerClick={onMarker}
             speed={0.004}
-            frozen={!!focusId || !!openId}
+            frozen={frozen}
             focusId={focusId}
             activeId={focusId}
-            onDragStart={handleGlobeDrag}
+            onDragStart={onRelease}
           />
         </motion.div>
       </div>
 
-      {/* Destination picker */}
+      {/* Destination picker + the "recommend for me" way in */}
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.5 }}
         className="relative z-20 w-full flex-shrink-0"
-        style={{ paddingBottom: "calc(var(--nav-pad) + 34px)" }}
+        style={{ paddingBottom: "calc(var(--nav-pad) + 10px)" }}
       >
-        <div className="text-center text-[11px] font-bold tracking-wide mb-2" style={{ color: "var(--ink-muted)" }}>
+        <div className="label text-center mb-2" style={{ color: "var(--ink-muted)" }}>
           {he ? "או בחר יעד" : "or pick a destination"}
         </div>
-        <div className="scroll-x" style={{ direction: he ? "rtl" : "ltr" }}>
+        <div data-tour="chips" className="scroll-x" style={{ direction: he ? "rtl" : "ltr" }}>
           <div className="flex gap-2 px-4 mx-auto" style={{ width: "max-content" }}>
             {DESTINATIONS.map((d) => {
               const on = focusId === d.id;
@@ -149,8 +142,8 @@ export function StageView() {
                 <motion.button
                   key={d.id}
                   whileTap={{ scale: 0.93 }}
-                  onClick={() => handleChip(d.id)}
-                  className="flex items-center gap-2 rounded-full h-11 ps-2 pe-4 text-[13px] font-bold border-0 cursor-pointer flex-shrink-0"
+                  onClick={() => onChip(d.id)}
+                  className="flex items-center gap-2 rounded-full h-11 ps-2 pe-4 text-[13px] font-extrabold border-0 cursor-pointer flex-shrink-0"
                   style={{
                     background: on ? "var(--ink)" : "var(--surface)",
                     color: on ? "var(--canvas)" : "var(--ink-2)",
@@ -162,7 +155,7 @@ export function StageView() {
                   <span>{he ? d.countryHe : d.country}</span>
                   {trips > 1 && (
                     <span
-                      className="text-[10px] px-1.5 py-0.5 rounded-full"
+                      className="tnum text-[10px] px-1.5 py-0.5 rounded-full"
                       style={{ background: on ? "rgba(255,255,255,0.18)" : "var(--canvas-soft)" }}
                     >
                       ×{trips}
@@ -173,14 +166,29 @@ export function StageView() {
             })}
           </div>
         </div>
-      </motion.div>
 
-      {/* Destination popup */}
-      <AnimatePresence>
-        {open && (
-          <DestinationSheet key={open.id} destination={open} onClose={handleClose} />
-        )}
-      </AnimatePresence>
+        <div className="flex justify-center mt-3 px-4">
+          <StarBorder
+            data-tour="recommend"
+            onClick={onRecommend}
+            color={CORAL}
+            trailColor={CORAL}
+            duration={5}
+            thickness={1.5}
+            radius={999}
+            glow={0.7}
+            trailLength={0.35}
+            backgroundColor="var(--ink)"
+            textColor="var(--canvas)"
+            borderColor="rgba(255,255,255,0.14)"
+            className="text-[13px] !font-extrabold tracking-[-0.01em]"
+            style={{ height: 44, padding: "0 18px", direction: he ? "rtl" : "ltr" }}
+          >
+            <Sparkles className="size-[15px]" strokeWidth={2.4} style={{ color: "var(--coral)" }} />
+            {he ? "לא בטוחים? תמליצו לי" : "Not sure? Recommend for me"}
+          </StarBorder>
+        </div>
+      </motion.div>
     </div>
   );
 }

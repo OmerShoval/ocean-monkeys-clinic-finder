@@ -18,6 +18,14 @@
   --coral:        #cc785c;
   --coral-hover:  #a9583e;
 
+  /* ── Night surfaces: the same darks the sheets and calendar use ── */
+  --night:        #141414;
+  --night-2:      #1f1f1f;
+  --night-3:      #2a2a2a;
+  --night-line:   rgba(255,255,255,0.09);
+  --on-night:     #ffffff;
+  --on-night-2:   rgba(255,255,255,0.62);
+
   /* status */
   --open-bg:  #e6f4ee;  --open-fg:  #1a7a45;
   --full-bg:  #fdecea;  --full-fg:  #b93224;
@@ -38,7 +46,8 @@
 }
 
 @theme inline {
-  --font-heebo: var(--font-heebo);
+  /* Surf Life Book's type stack: Figtree, then Heebo for Hebrew. */
+  --font-sans: var(--font-figtree), var(--font-heebo), ui-sans-serif, system-ui, sans-serif;
 
   /* shadcn-style tokens, mapped onto this palette */
   --color-background:       var(--canvas);
@@ -64,7 +73,7 @@ html {
 body {
   background: var(--canvas);
   color: var(--ink);
-  font-family: var(--font-heebo), "Heebo", system-ui, sans-serif;
+  font-family: var(--font-figtree), var(--font-heebo), ui-sans-serif, system-ui, sans-serif;
   min-height: 100%;
   /* block pull-to-refresh */
   overscroll-behavior: none;
@@ -95,3 +104,24 @@ body {
 /* ── Utilities ── */
 .safe-top    { padding-top:    var(--sat); }
 .safe-bottom { padding-bottom: var(--sab); }
+
+/* ── Type voice (from the Surf Life Book design system) ── */
+/* Small caps-style label: black weight, tracked, quiet. */
+.label {
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+/* Numbers never jitter as they change. */
+.tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  /* One pass, not a loop: an infinite animation cut to .01ms would flicker. */
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

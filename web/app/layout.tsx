@@ -1,9 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Heebo } from "next/font/google";
+import { Figtree, Heebo } from "next/font/google";
 import "./globals.css";
 
+// Same pair as the Surf Life Book app: Figtree for Latin, and Heebo, its
+// Hebrew sibling, taking over wherever Hebrew appears (Figtree has no Hebrew).
+const figtree = Figtree({
+  weight: ["400", "500", "600", "700", "800", "900"],
+  variable: "--font-figtree",
+  subsets: ["latin"],
+  display: "swap",
+});
+
 const heebo = Heebo({
-  weight: ["300", "400", "500", "700", "800", "900"],
+  weight: ["400", "500", "600", "700", "800", "900"],
   variable: "--font-heebo",
   subsets: ["hebrew", "latin"],
   display: "swap",
@@ -27,7 +36,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="he" dir="rtl" className={`${heebo.variable} h-full`}>
+    <html lang="he" dir="rtl" className={`${figtree.variable} ${heebo.variable} h-full`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

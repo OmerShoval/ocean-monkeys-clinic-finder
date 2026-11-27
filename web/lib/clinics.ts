@@ -20,6 +20,10 @@ export interface Clinic {
   /** ISO "YYYY-MM-DD", inclusive */
   start: string;
   end: string;
+  /** Dates not final yet: start/end only frame the season, and the UI says so. */
+  tba?: boolean;
+  /** Seats still free, when the number is worth saying out loud. */
+  spotsLeft?: number;
   season: Season[];
   levels: Level[];
   waves: WaveType[];
@@ -232,10 +236,63 @@ export const CLINICS: Clinic[] = [
     tags: ["Beginner-friendly", "Ella overnight", "Nature & culture"],
     tagsHe: ["ידידותי למתחילים", "לינה באלה", "טבע ותרבות"],
     status: "open",
+    spotsLeft: 1,
     gradient: "linear-gradient(145deg, #0a1030 0%, #1a2c80 60%, #4060d8 100%)",
     accentColor: "#4060d8",
     waMsg: "שלום עומר, אני מעוניין/ת לשמוע עוד על טיול גלישה לסרי לנקה – חלון שני (30 בינואר – 7 בפברואר 2027) 🌊",
     image: "/images/sri-lanka.jpg",
+  },
+  {
+    id: "nicaragua",
+    name: "Nicaragua — Maderas & Popoyo",
+    nameHe: "ניקרגואה — מדרס ופופויו",
+    loc: "Maderas & Popoyo, Nicaragua",
+    locHe: "מדרס ופופויו, ניקרגואה",
+    flag: "🇳🇮",
+    dates: "May 21–31, 2027",
+    datesHe: "21–31 במאי 2027",
+    start: "2027-05-21",
+    end: "2027-05-31",
+    season: [],
+    levels: ["intermediate", "advanced"],
+    waves: ["reef"],
+    boards: ["shortboard", "any"],
+    desc: "Maderas, then Popoyo. Reef breaks, long lefts, and a day on a catamaran.",
+    descHe: "מדרס ואז פופויו. ריפים, לפטים ארוכים, ויום בקטמרן.",
+    tags: ["Reef breaks", "Long lefts", "Catamaran day"],
+    tagsHe: ["ריפים", "לפטים ארוכים", "יום קטמרן"],
+    status: "open",
+    spotsLeft: 10,
+    gradient: "linear-gradient(145deg, #06222a 0%, #0a5a66 60%, #14a5a0 100%)",
+    accentColor: "#14a5a0",
+    waMsg: "שלום עומר, אני מעוניין/ת לשמוע עוד על טיול הגלישה לניקרגואה (21–31 במאי 2027) 🌊",
+    image: "/images/nicaragua.svg",
+  },
+  {
+    id: "angola",
+    name: "Angola — Cabo Ledo",
+    nameHe: "אנגולה — קאבו לדו",
+    loc: "Cabo Ledo, Angola",
+    locHe: "קאבו לדו, אנגולה",
+    flag: "🇦🇴",
+    dates: "June–July 2027 · exact dates soon",
+    datesHe: "יוני–יולי 2027 · תאריכים מדויקים בקרוב",
+    start: "2027-06-15",
+    end: "2027-07-31",
+    tba: true,
+    season: [],
+    levels: ["beginner", "intermediate", "advanced"],
+    waves: ["point", "mellow"],
+    boards: ["longboard", "shortboard", "any"],
+    desc: "Cabo Ledo: a long, soft left point where you repeat the same move again and again. The full ten-day clinic, in two groups.",
+    descHe: "קאבו לדו: פוינט שמאלי ארוך ורך, שחוזרים בו על אותה תנועה שוב ושוב. הסדנה המלאה של עשרה ימים, בשתי קבוצות.",
+    tags: ["10-day clinic", "Point break", "Two groups"],
+    tagsHe: ["סדנת 10 ימים", "פוינטברייק", "שתי קבוצות"],
+    status: "soon",
+    gradient: "linear-gradient(145deg, #1c120c 0%, #5a3a22 60%, #b9783c 100%)",
+    accentColor: "#b9783c",
+    waMsg: "היי עומר, אני רוצה לשמוע על סדנת אנגולה 🇦🇴",
+    image: "/images/angola.jpg",
   },
 ];
 
@@ -264,6 +321,8 @@ export const DESTINATIONS: Destination[] = [
   { id: "srilanka",    country: "Sri Lanka",   countryHe: "סרי לנקה",   flag: "🇱🇰", location: [ 5.97,   80.36], clinicIds: ["srilanka1", "srilanka2"] },
   { id: "elsalvador",  country: "El Salvador", countryHe: "אל סלבדור",  flag: "🇸🇻", location: [13.70,  -89.20], clinicIds: ["elsalvador"] },
   { id: "mexico",      country: "Mexico",      countryHe: "מקסיקו",     flag: "🇲🇽", location: [17.70, -101.50], clinicIds: ["mexico", "mexico2"] },
+  { id: "nicaragua",   country: "Nicaragua",   countryHe: "ניקרגואה",   flag: "🇳🇮", location: [11.45,  -86.06], clinicIds: ["nicaragua"] },
+  { id: "angola",      country: "Angola",      countryHe: "אנגולה",     flag: "🇦🇴", location: [-9.68,   13.18], clinicIds: ["angola"] },
 ];
 
 export const destinationOf = (clinicId: string) =>
@@ -271,3 +330,73 @@ export const destinationOf = (clinicId: string) =>
 
 export const clinicsOf = (d: Destination) =>
   d.clinicIds.map((id) => CLINICS.find((c) => c.id === id)!).filter(Boolean);
+
+/* ── Time-aware helpers ── */
+
+/** `today` is "YYYY-MM-DD"; an empty string means "not known yet" (server render). */
+export const isPast = (c: Clinic, today: string) => !!today && !c.tba && c.end < today;
+
+/** Upcoming trips first (soonest at the front), finished ones after them. */
+export const byUpcoming = (today: string) => (a: Clinic, b: Clinic) => {
+  const pa = isPast(a, today), pb = isPast(b, today);
+  if (pa !== pb) return pa ? 1 : -1;
+  return a.start.localeCompare(b.start);
+};
+
+/**
+ * The next trip a destination runs, if one is on the books: the first that
+ * has not started yet, or failing that the one running right now.
+ */
+export const nextClinicOf = (d: Destination, today: string): Clinic | undefined => {
+  const live = clinicsOf(d).filter((c) => !isPast(c, today)).sort((a, b) => a.start.localeCompare(b.start));
+  return live.find((c) => c.start > today) ?? live[0];
+};
+
+const STATUS_LABEL: Record<"he" | "en", Record<ClinicStatus, string>> = {
+  he: { open: "מקומות פנויים", full: "מלא · רשימת המתנה", soon: "בקרוב" },
+  en: { open: "Spots open", full: "Full · Waitlist", soon: "Coming soon" },
+};
+
+/* ── Pre-booking ──
+ * A trip that has already run, or whose dates are not set yet, is never taken
+ * down: it takes pre-bookings for its next run, in one of two group sizes. */
+
+export type GroupKind = "vip" | "regular";
+export const GROUPS: { id: GroupKind; he: string; en: string; sizeHe: string; sizeEn: string }[] = [
+  { id: "vip",     he: "קבוצת VIP",   en: "VIP group",     sizeHe: "4–6 משתתפים",   sizeEn: "4–6 people" },
+  { id: "regular", he: "קבוצה רגילה", en: "Regular group", sizeHe: "10–12 משתתפים", sizeEn: "10–12 people" },
+];
+
+export const isPrebook = (c: Clinic, today: string) => isPast(c, today) || !!c.tba;
+
+const MONTHS_HE = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+const MONTHS_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+/** The year a pre-booking is for: the year after a finished trip, or the trip's own. */
+export const prebookYear = (c: Clinic) => Number(c.start.slice(0, 4)) + (c.tba ? 0 : 1);
+
+/** When the next run is expected: the same month a year on, e.g. "September 2027". */
+export const prebookSeason = (c: Clinic, lang: "he" | "en") => {
+  if (c.tba) return (lang === "he" ? c.datesHe : c.dates).split(" · ")[0];
+  const m = Number(c.start.slice(5, 7)) - 1;
+  return `${(lang === "he" ? MONTHS_HE : MONTHS_EN)[m]} ${prebookYear(c)}`;
+};
+
+/** The line a trip's status chip shows right now. */
+export function statusText(c: Clinic, today: string, lang: "he" | "en"): string {
+  const he = lang === "he";
+  if (isPrebook(c, today)) return he ? `הרשמה מוקדמת ל-${prebookYear(c)}` : `Pre-booking for ${prebookYear(c)}`;
+  if (c.status === "open" && c.spotsLeft != null) {
+    if (c.spotsLeft === 1) return he ? "נשאר מקום אחד" : "1 spot left";
+    return he ? `נשארו ${c.spotsLeft} מקומות` : `${c.spotsLeft} spots left`;
+  }
+  return STATUS_LABEL[lang][c.status];
+}
+
+/** Chip colour on a dark surface: calm for pre-booking, warm when seats are few. */
+export function statusColor(c: Clinic, today: string): string {
+  if (isPrebook(c, today)) return "#8B6FF0";
+  if (c.status === "full") return "#ff6b5b";
+  if (c.status === "soon") return "#bbbbbb";
+  return c.spotsLeft != null && c.spotsLeft <= 3 ? "#F0A830" : "#3ddc84";
+}

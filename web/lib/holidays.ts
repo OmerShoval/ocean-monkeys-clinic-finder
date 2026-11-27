@@ -55,6 +55,8 @@ export const HOLIDAYS: Holiday[] = [
   { date: "2027-01-23", label: "Sri Lanka W1 — end", labelHe: "סרי לנקה חלון 1 מסתיים", kind: "clinic", emoji: "🌊" },
   { date: "2027-01-30", label: "Sri Lanka W2 — start", labelHe: "סרי לנקה חלון 2 מתחיל", kind: "clinic", emoji: "🌊" },
   { date: "2027-02-07", label: "Sri Lanka W2 — end", labelHe: "סרי לנקה חלון 2 מסתיים", kind: "clinic", emoji: "🌊" },
+  { date: "2027-05-21", label: "Nicaragua — start", labelHe: "ניקרגואה מתחיל", kind: "clinic", emoji: "🌊" },
+  { date: "2027-05-31", label: "Nicaragua — end", labelHe: "ניקרגואה מסתיים", kind: "clinic", emoji: "🌊" },
 ];
 
 export function holidaysForDate(date: string): Holiday[] {
@@ -82,4 +84,5 @@ export const CLINIC_RANGES = [
   { id: "mexico2",  start: "2026-12-15", end: "2026-12-26", color: "#e0407a" },
   { id: "srilanka1", start: "2027-01-14", end: "2027-01-23", color: "#e07820" },
   { id: "srilanka2", start: "2027-01-30", end: "2027-02-07", color: "#4060d8" },
+  { id: "nicaragua", start: "2027-05-21", end: "2027-05-31", color: "#14a5a0" },
 ];

@@ -2,8 +2,13 @@
 
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Map as MapIcon, CalendarDays, SquarePlus, MessageCircle } from "lucide-react";
-import { clinicsOf, wa, type Clinic, type Destination } from "@/lib/clinics";
+import { Check, ChevronLeft, ChevronRight, Map as MapIcon, CalendarDays, SquarePlus, MessageCircle } from "lucide-react";
+import {
+  GROUPS, clinicsOf, destinationOf, isPast, isPrebook, prebookSeason, prebookYear, statusColor, statusText, wa,
+  type Clinic, type Destination, type GroupKind,
+} from "@/lib/clinics";
+import { BOARD_LABEL, directionLabel, profileOf } from "@/lib/locations";
+import { useToday } from "@/lib/today";
 import { HOLIDAYS } from "@/lib/holidays";
 import { EVENTS, nightsBetween } from "@/lib/events";
 import { EventMonth, HOLIDAY_COLOR, monthsBetween } from "@/components/event-month";
@@ -88,14 +93,14 @@ export function DestinationSheet({
             >
               <Back className="size-6" />
             </button>
-            <div className="font-bold text-[17px] tracking-tight">
+            <div className="font-black text-[17px] tracking-[-0.03em]">
               {he ? destination.countryHe : destination.country}
             </div>
             <div className="w-10 h-10 flex items-center justify-center text-[22px]">{destination.flag}</div>
           </div>
 
           {/* Icon tabs */}
-          <div className="grid grid-cols-3">
+          <div data-tour="sheet-tabs" className="grid grid-cols-3">
             {TABS.map(({ id, icon: Icon, label }) => {
               const on = tab === id;
               return (
@@ -124,7 +129,7 @@ export function DestinationSheet({
 
         {/* Window switcher */}
         {clinics.length > 1 && (
-          <div className="flex gap-2 px-4 pt-3">
+          <div data-tour="sheet-windows" className="flex gap-2 px-4 pt-3">
             {clinics.map((c, i) => {
               const on = c.id === clinic.id;
               return (
@@ -171,14 +176,12 @@ export function DestinationSheet({
 
 function StatusChip({ clinic }: { clinic: Clinic }) {
   const { lang } = useLang();
-  const label = lang === "he"
-    ? { open: "מקומות פנויים", full: "מלא · רשימת המתנה", soon: "בקרוב" }[clinic.status]
-    : { open: "Spots open", full: "Full · Waitlist", soon: "Coming soon" }[clinic.status];
-  const color = { open: "#3ddc84", full: "#ff6b5b", soon: "#bbbbbb" }[clinic.status];
+  const today = useToday();
+  const color = statusColor(clinic, today);
   return (
     <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full" style={{ background: `${color}22`, color }}>
       <span className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />
-      {label}
+      {statusText(clinic, today, lang)}
     </span>
   );
 }
@@ -186,12 +189,15 @@ function StatusChip({ clinic }: { clinic: Clinic }) {
 function InfoTab({ clinic, onJoin }: { clinic: Clinic; onJoin: () => void }) {
   const { lang } = useLang();
   const he = lang === "he";
+  const prebook = isPrebook(clinic, useToday());
   const WAVES: Record<string, string> = he
     ? { reef: "🪸 ריף", point: "🌀 פוינט", mellow: "🏖️ חוף" }
     : { reef: "🪸 Reef", point: "🌀 Point", mellow: "🏖️ Beach" };
   const LEVELS: Record<string, string> = he
     ? { beginner: "מתחילים", intermediate: "בינוניים", advanced: "מתקדמים" }
     : { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" };
+  const dest = destinationOf(clinic.id);
+  const profile = dest ? profileOf(dest.id) : undefined;
 
   return (
     <div>
@@ -200,7 +206,7 @@ function InfoTab({ clinic, onJoin }: { clinic: Clinic; onJoin: () => void }) {
         <img src={clinic.image} alt={he ? clinic.nameHe : clinic.name} className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%)" }} />
         <div className="absolute inset-x-0 bottom-0 p-4">
-          <div className="font-black text-[19px] leading-tight">{clinic.flag} {he ? clinic.nameHe : clinic.name}</div>
+          <div className="font-black text-[21px] leading-[1.08] tracking-[-0.035em]">{clinic.flag} {he ? clinic.nameHe : clinic.name}</div>
           <div className="text-[12px] mt-0.5" style={{ color: "rgba(255,255,255,0.72)" }}>📍 {he ? clinic.locHe : clinic.loc}</div>
         </div>
       </div>
@@ -214,6 +220,26 @@ function InfoTab({ clinic, onJoin }: { clinic: Clinic; onJoin: () => void }) {
       <p className="text-[14px] leading-relaxed mt-3" style={{ color: "rgba(255,255,255,0.82)" }}>
         {he ? clinic.descHe : clinic.desc}
       </p>
+
+      {/* The wave as Omer teaches it: direction, boards, who it is for */}
+      {profile && (
+        <div className="mt-4 rounded-[22px] p-4" style={{ background: "rgba(255,255,255,0.05)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.07)" }}>
+          <div className="label" style={{ color: "rgba(255,255,255,0.5)" }}>{he ? "הגל" : "The wave"}</div>
+          <p className="text-[14px] font-semibold leading-snug mt-1.5">{profile.wave[lang]}</p>
+
+          <div className="label mt-4" style={{ color: "rgba(255,255,255,0.5)" }}>{he ? "גלשנים וכיוון" : "Boards and direction"}</div>
+          <div className="flex flex-wrap gap-1.5 mt-2">
+            {profile.boards.map((b) => <Chip key={b} accent={clinic.accentColor}>{BOARD_LABEL[b][lang]}</Chip>)}
+            <Chip>{directionLabel(profile.directions)[lang]}</Chip>
+          </div>
+          {profile.boardNote && (
+            <p className="text-[12.5px] leading-snug mt-2" style={{ color: "rgba(255,255,255,0.7)" }}>{profile.boardNote[lang]}</p>
+          )}
+
+          <div className="label mt-4" style={{ color: "rgba(255,255,255,0.5)" }}>{he ? "למי זה מתאים" : "Who it is for"}</div>
+          <p className="text-[13.5px] leading-snug mt-1.5" style={{ color: "rgba(255,255,255,0.82)" }}>{profile.bestFor[lang]}</p>
+        </div>
+      )}
 
       <div className="mt-3 text-[11px] font-bold" style={{ color: "rgba(255,255,255,0.5)" }}>{he ? "רמה" : "Level"}</div>
       <div className="flex flex-wrap gap-1.5 mt-1.5">
@@ -229,7 +255,9 @@ function InfoTab({ clinic, onJoin }: { clinic: Clinic; onJoin: () => void }) {
         className="mt-4 w-full rounded-2xl py-3.5 font-black text-[14px] border-0 cursor-pointer"
         style={{ background: clinic.gradient, color: "#fff" }}
       >
-        {he ? "אני רוצה להצטרף" : "I want to join"}
+        {prebook
+          ? (he ? `הרשמה מוקדמת ל-${prebookYear(clinic)}` : `Pre-book ${prebookYear(clinic)}`)
+          : (he ? "אני רוצה להצטרף" : "I want to join")}
       </button>
     </div>
   );
@@ -238,12 +266,34 @@ function InfoTab({ clinic, onJoin }: { clinic: Clinic; onJoin: () => void }) {
 function DatesTab({ clinic }: { clinic: Clinic }) {
   const { lang } = useLang();
   const he = lang === "he";
+  const past = isPast(clinic, useToday());
   const events = EVENTS.filter((e) => e.clinicId === clinic.id && e.start === clinic.start);
   const nights = nightsBetween(clinic.start, clinic.end);
   const holidays = HOLIDAYS.filter((h) => h.kind !== "clinic" && h.date >= clinic.start && h.date <= clinic.end);
 
+  if (clinic.tba) {
+    return (
+      <div className="rounded-[22px] p-5 text-center" style={{ background: "rgba(255,255,255,0.05)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.07)" }}>
+        <span className="inline-block w-3 h-3 rounded-full" style={{ background: clinic.accentColor, boxShadow: `0 0 12px ${clinic.accentColor}` }} />
+        <div className="font-black text-[18px] tracking-[-0.03em] mt-3">{he ? clinic.datesHe : clinic.dates}</div>
+        <p className="text-[13px] leading-relaxed mt-2" style={{ color: "rgba(255,255,255,0.65)" }}>
+          {he
+            ? "התאריכים המדויקים עוד לא נסגרו. אפשר כבר להירשם מראש בלשונית ההצטרפות."
+            : "The exact dates are not final yet. You can already pre-book in the Join tab."}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div>
+      {past && (
+        <div className="rounded-2xl px-3.5 py-3 mb-4 text-[13px] leading-snug" style={{ background: "rgba(255,255,255,0.06)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.82)" }}>
+          {he
+            ? `הטיול הזה כבר היה. הבא בתור: ${prebookSeason(clinic, "he")}, תאריכים מדויקים בהמשך. אפשר להירשם מראש בלשונית ההצטרפות.`
+            : `This trip has already run. Next up: ${prebookSeason(clinic, "en")}, exact dates to follow. You can pre-book in the Join tab.`}
+        </div>
+      )}
       <div className="flex items-center justify-between mb-3">
         <div>
           <div className="font-bold text-[15px]">{he ? clinic.datesHe : clinic.dates}</div>
@@ -282,14 +332,83 @@ function DatesTab({ clinic }: { clinic: Clinic }) {
 function JoinTab({ clinic }: { clinic: Clinic }) {
   const { lang } = useLang();
   const he = lang === "he";
+  const today = useToday();
+  const prebook = isPrebook(clinic, today);
   const full = clinic.status === "full";
+  const [group, setGroup] = useState<GroupKind>("regular");
+  const place = destinationOf(clinic.id)?.countryHe ?? clinic.nameHe;
+
+  if (prebook) {
+    const g = GROUPS.find((x) => x.id === group)!;
+    const msg = `שלום עומר, אני רוצה להירשם מראש לטיול ל${place}, ${prebookSeason(clinic, "he")}. קבוצה: ${g.he} (${g.sizeHe}) 🌊`;
+    return (
+      <div className="pt-1">
+        <div className="label" style={{ color: clinic.accentColor, filter: "brightness(1.45)" }}>
+          {he ? "הרשמה מוקדמת" : "Pre-booking"}
+        </div>
+        <div className="font-black text-[24px] leading-[1.08] tracking-[-0.04em] mt-1.5">
+          {clinic.flag} {he ? place : (destinationOf(clinic.id)?.country ?? clinic.name)} · {prebookSeason(clinic, lang)}
+        </div>
+        <p className="text-[13.5px] leading-relaxed mt-2" style={{ color: "rgba(255,255,255,0.75)" }}>
+          {clinic.tba
+            ? he ? "התאריכים המדויקים עוד לא נסגרו. נרשמים מראש ושומרים מקום. באיזו קבוצה?" : "The exact dates are not final yet. Pre-book and hold your place. Which group?"
+            : he ? "הטיול האחרון כבר היה, והבא כבר נבנה. נרשמים מראש ושומרים מקום. באיזו קבוצה?" : "The last trip has run and the next one is taking shape. Pre-book and hold your place. Which group?"}
+        </p>
+
+        <div role="radiogroup" aria-label={he ? "סוג קבוצה" : "Group type"} className="grid grid-cols-2 gap-2.5 mt-4">
+          {GROUPS.map((x) => {
+            const on = group === x.id;
+            return (
+              <button
+                key={x.id}
+                role="radio"
+                aria-checked={on}
+                onClick={() => setGroup(x.id)}
+                className="relative rounded-[22px] px-3.5 pt-3.5 pb-4 text-start border-0 cursor-pointer"
+                style={{
+                  background: on ? `${clinic.accentColor}33` : "rgba(255,255,255,0.06)",
+                  boxShadow: on ? `inset 0 0 0 1.5px ${clinic.accentColor}` : "inset 0 0 0 1px rgba(255,255,255,0.08)",
+                  color: "#fff",
+                  transition: "background 0.18s, box-shadow 0.18s",
+                }}
+              >
+                <span
+                  className="absolute top-3 end-3 w-5 h-5 rounded-full flex items-center justify-center"
+                  style={{ background: on ? "#fff" : "transparent", boxShadow: on ? "none" : "inset 0 0 0 1.5px rgba(255,255,255,0.3)", color: "#111" }}
+                >
+                  {on && <Check className="size-3" strokeWidth={3.5} />}
+                </span>
+                <span className="block text-[16px] font-black tracking-[-0.03em] leading-tight pe-6">{he ? x.he : x.en}</span>
+                <span className="tnum block text-[12.5px] font-semibold mt-1" style={{ color: "rgba(255,255,255,0.68)" }}>{he ? x.sizeHe : x.sizeEn}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <a
+          href={wa(msg)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 flex items-center justify-center gap-2 w-full rounded-2xl py-4 font-black text-[15px] no-underline"
+          style={{ background: clinic.gradient, color: "#fff" }}
+        >
+          <MessageCircle className="size-5" />
+          {he ? "שריינו לי מקום" : "Hold my place"}
+        </a>
+        <p className="text-[12px] text-center leading-snug mt-2.5" style={{ color: "rgba(255,255,255,0.5)" }}>
+          {he ? "נפתח וואטסאפ עם הודעה מוכנה לעומר, רק לשלוח." : "Opens WhatsApp with a message to Omer ready to send."}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col items-center text-center pt-2">
       <div className="relative w-24 h-24 rounded-full overflow-hidden" style={{ boxShadow: `0 0 0 3px ${clinic.accentColor}, 0 10px 30px ${clinic.accentColor}55` }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={clinic.image} alt="" className="w-full h-full object-cover" />
       </div>
-      <div className="font-black text-[18px] mt-4">{clinic.flag} {he ? clinic.nameHe : clinic.name}</div>
+      <div className="font-black text-[18px] tracking-[-0.03em] mt-4">{clinic.flag} {he ? clinic.nameHe : clinic.name}</div>
       <div className="text-[13px] mt-1" style={{ color: "rgba(255,255,255,0.6)" }}>{he ? clinic.datesHe : clinic.dates}</div>
       <div className="mt-3"><StatusChip clinic={clinic} /></div>
       <p className="text-[13.5px] leading-relaxed mt-4 max-w-[300px]" style={{ color: "rgba(255,255,255,0.75)" }}>

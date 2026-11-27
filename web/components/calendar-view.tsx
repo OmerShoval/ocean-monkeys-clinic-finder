@@ -1,13 +1,27 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { ReactLenis, useLenis, type LenisRef } from "lenis/react";
+import "lenis/dist/lenis.css";
 import { CLINICS, destinationOf, type Clinic } from "@/lib/clinics";
 import { EVENTS, eventsByDate, type CalEvent } from "@/lib/events";
 import { EventMonth, HE_MONTHS, EN_MONTHS, HOLIDAY_COLOR, holidayMap, type DayInfo } from "@/components/event-month";
 import { DestinationSheet } from "@/components/destination-sheet";
 import { useLang } from "@/lib/lang-context";
+import { useToday } from "@/lib/today";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+/** Every Lenis scroll tells ScrollTrigger, so the month reveals stay in step. */
+function SyncScrollTrigger() {
+  useLenis(ScrollTrigger.update);
+  return null;
+}
 
 const BG = "#1c1c1c";
 const HEAD = "#262626";
@@ -19,9 +33,11 @@ const MONTHS_SEQ = [
   { year: 2026, month: 11 },
   { year: 2027, month: 0  },
   { year: 2027, month: 1  },
+  { year: 2027, month: 2  },
+  { year: 2027, month: 3  },
+  { year: 2027, month: 4  },
 ];
 
-const TODAY = new Date().toISOString().slice(0, 10);
 const eventsFor = (ds: string) => eventsByDate[ds] ?? [];
 const shortDate = (ds: string) => `${Number(ds.slice(8))}.${Number(ds.slice(5, 7))}`;
 
@@ -94,28 +110,58 @@ export function CalendarView() {
   const [selected, setSelected] = useState<string | null>(null);
   const [openClinic, setOpenClinic] = useState<Clinic | null>(null);
   const openDest = openClinic ? destinationOf(openClinic.id) : undefined;
+  const today = useToday();
+  const root = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<LenisRef>(null);
+
+  // One loop: GSAP's ticker drives Lenis. Touch keeps its native scroll, so
+  // on a phone this changes nothing; a mouse wheel gets the glide.
+  useEffect(() => {
+    const update = (time: number) => lenisRef.current?.lenis?.raf(time * 1000);
+    gsap.ticker.add(update);
+    gsap.ticker.lagSmoothing(0);
+    return () => { gsap.ticker.remove(update); gsap.ticker.lagSmoothing(500, 33); };
+  }, []);
+
+  // Open on this month, and let each later month rise in as it scrolls up.
+  useGSAP(() => {
+    const scroller = lenisRef.current?.wrapper;
+    if (!scroller || !today) return;
+    const now = scroller.querySelector<HTMLElement>(`[data-month="${today.slice(0, 7)}"]`);
+    if (now) scroller.scrollBy({ top: now.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 8, behavior: "instant" });
+
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.utils.toArray<HTMLElement>(".cal-month").forEach((el) => {
+        gsap.from(el, {
+          autoAlpha: 0, y: 28, duration: 0.7, ease: "power3.out",
+          scrollTrigger: { trigger: el, scroller, start: "top 96%", once: true },
+        });
+      });
+    });
+  }, { dependencies: [today], scope: root });
 
   const handleDay = (info: DayInfo) => setSelected((s) => (s === info.dateStr ? null : info.dateStr));
   const openEvent = (e: CalEvent) => setOpenClinic(CLINICS.find((c) => c.id === e.clinicId) ?? null);
 
   return (
-    <div className="h-full flex flex-col overflow-hidden" style={{ background: BG, color: "#fff" }}>
+    <div ref={root} className="h-full flex flex-col overflow-hidden" style={{ background: BG, color: "#fff" }}>
 
       {/* Header */}
       <div className="flex-shrink-0" style={{ background: HEAD, borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
         <div className="px-5 pb-3" style={{ paddingTop: "max(56px, calc(var(--sat) + 44px))", direction: he ? "rtl" : "ltr" }}>
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
-            <h1 className="font-black text-[34px] leading-tight" style={{ fontFamily: "var(--font-heebo)", letterSpacing: "-0.025em" }}>
+            <h1 className="font-black text-[34px] leading-[1.02] tracking-[-0.04em]">
               {he ? "לוח אירועים" : "Events Calendar"}
             </h1>
-            <p className="text-sm mt-0.5" style={{ color: "rgba(255,255,255,0.55)" }}>
-              {he ? "ספטמבר 2026 – פברואר 2027" : "Sep 2026 – Feb 2027"}
+            <p className="tnum text-sm font-medium mt-1" style={{ color: "rgba(255,255,255,0.55)" }}>
+              {he ? "ספטמבר 2026 – מאי 2027" : "Sep 2026 – May 2027"}
             </p>
           </motion.div>
         </div>
 
         {/* Every trip, with its own colour and photo */}
-        <div className="scroll-x pb-3" style={{ direction: he ? "rtl" : "ltr" }}>
+        <div data-tour="cal-trips" className="scroll-x pb-3" style={{ direction: he ? "rtl" : "ltr" }}>
           <div className="flex gap-3 px-5" style={{ width: "max-content" }}>
             {EVENTS.map((e, i) => (
               <motion.button
@@ -133,7 +179,7 @@ export function CalendarView() {
                   <img src={e.image} alt="" className="w-full h-full object-cover" />
                   <span className="absolute bottom-0 inset-x-0 text-center text-[13px] leading-none pb-1">{e.flag}</span>
                 </span>
-                <span className="text-[10.5px] font-bold leading-tight text-center">{shortDate(e.start)}</span>
+                <span className="tnum text-[10.5px] font-bold leading-tight text-center">{shortDate(e.start)}</span>
               </motion.button>
             ))}
           </div>
@@ -164,15 +210,17 @@ export function CalendarView() {
       </div>
 
       {/* Scrollable months */}
-      <div className="scroll-y flex-1 min-h-0 pt-2" style={{ paddingBottom: "var(--nav-pad)" }}>
+      <ReactLenis
+        ref={lenisRef}
+        options={{ autoRaf: false }}
+        data-tour="cal-months"
+        className="scroll-y flex-1 min-h-0 pt-2"
+        style={{ paddingBottom: "var(--nav-pad)" }}
+      >
+        <SyncScrollTrigger />
         <div className="px-3" style={{ direction: he ? "rtl" : "ltr" }}>
-          {MONTHS_SEQ.map(({ year, month }, i) => (
-            <motion.div
-              key={`${year}-${month}`}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, delay: i * 0.06 }}
-            >
+          {MONTHS_SEQ.map(({ year, month }) => (
+            <div key={`${year}-${month}`} className="cal-month" data-month={`${year}-${String(month + 1).padStart(2, "0")}`}>
               <EventMonth
                 year={year}
                 month={month}
@@ -180,12 +228,12 @@ export function CalendarView() {
                 eventsFor={eventsFor}
                 selected={selected}
                 onDay={handleDay}
-                today={TODAY}
+                today={today}
               />
-            </motion.div>
+            </div>
           ))}
         </div>
-      </div>
+      </ReactLenis>
 
       <AnimatePresence>
         {openClinic && openDest && (
