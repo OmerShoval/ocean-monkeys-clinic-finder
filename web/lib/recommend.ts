@@ -1,4 +1,4 @@
-import { nextClinicOf, type Clinic, type Destination, type Level } from "@/lib/clinics";
+import { closestFirst, nextClinicOf, type Clinic, type Destination, type Level } from "@/lib/clinics";
 import {
   BOARD_LABEL, PROFILES, destinationOfProfile, directionLabel,
   type Board, type Direction, type LocationProfile, type Tx,
@@ -155,11 +155,7 @@ export function recommend(a: Answers, today: string): Match[] {
   const strict = build(true);
   const list = strict.length ? strict : build(false);
 
-  // Best score first; on a tie, the place you can actually book soonest.
-  return list.sort((x, y) => {
-    if (y.score !== x.score) return y.score - x.score;
-    const xs = x.next && !x.next.tba ? x.next.start : "9999";
-    const ys = y.next && !y.next.tba ? y.next.start : "9999";
-    return xs.localeCompare(ys);
-  });
+  // Best score first; on a tie, the place you can join soonest.
+  const soonest = closestFirst(today);
+  return list.sort((x, y) => y.score - x.score || soonest(x.destination, y.destination));
 }

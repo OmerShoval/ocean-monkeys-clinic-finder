@@ -33,8 +33,8 @@ const STEPS: Step[] = [
   },
   {
     view: "stage", target: "chips", pad: 8, radius: 30,
-    he: { title: "אותם יעדים, כרשימה", body: "לחיצה על יעד מסובבת אליו את הגלובוס ופותחת אותו. הסימן ×2 אומר שיש שם שני חלונות תאריכים." },
-    en: { title: "The same places, as a list", body: "Tapping one turns the globe to it and opens it. ×2 means there are two date windows there." },
+    he: { title: "הטיולים הקרובים", body: "אותם יעדים כרשימה, מהתאריך הקרוב ביותר והלאה. לחיצה מסובבת את הגלובוס ופותחת את היעד. ×2 אומר שיש שם שני חלונות תאריכים." },
+    en: { title: "Coming up next", body: "The same places as a list, from the closest date onward. Tapping one turns the globe and opens it. ×2 means there are two date windows there." },
   },
   {
     view: "stage", sheet: "srilanka", target: "sheet-tabs", pad: 0, radius: 18,

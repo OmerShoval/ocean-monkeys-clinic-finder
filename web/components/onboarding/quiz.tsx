@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, MessageCircle, Minus, RotateCcw, TriangleAlert, X } from "lucide-react";
-import { GROUPS, clinicsOf, isPrebook, prebookSeason, statusText, wa, type Level } from "@/lib/clinics";
+import { GROUPS, clinicsOf, isPast, isPrebook, prebookSeason, statusText, wa, type Level } from "@/lib/clinics";
 import { BOARD_LABEL, LEVEL_LABEL, type Board, type Direction, type Tx } from "@/lib/locations";
 import { recommend, type Answers, type Match, type ReasonTone } from "@/lib/recommend";
 import { useLang } from "@/lib/lang-context";
@@ -297,6 +297,11 @@ function Result({
         <div className="min-w-0">
           <div className="label" style={{ color: "var(--on-night-2)" }}>{whenLabel}</div>
           <div className="mt-0.5 text-[13.5px] font-bold leading-snug">{when}</div>
+          {isPast(lead, today) && (
+            <div className="tnum mt-1 text-[12px] font-medium" style={{ color: "var(--on-night-2)" }}>
+              {he ? `הטיול האחרון כבר היה: ${lead.datesHe}` : `The last trip already happened: ${lead.dates}`}
+            </div>
+          )}
         </div>
       </div>
 

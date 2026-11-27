@@ -160,10 +160,10 @@ export const CLINICS: Clinic[] = [
     descHe: "אחת מהפוינטברייקים הטובים במקסיקו — נבנה ללונגבורד. לינה בווילה מודרנית על חוף הים עם שף ובריכה.",
     tags: ["Longboard paradise", "Villa stay", "Chef meals"],
     tagsHe: ["גן עדן ללונגבורד", "ווילה על הים", "שף"],
-    status: "open",
+    status: "full",
     gradient: "linear-gradient(145deg, #1e0a30 0%, #6a1a80 60%, #c030c0 100%)",
     accentColor: "#c030c0",
-    waMsg: "שלום עומר, אני מעוניין/ת לשמוע עוד על טיול גלישה למקסיקו – סלאדיטה, חלון ראשון (28/11–15/12/2026) 🏄",
+    waMsg: "שלום עומר, אני מעוניין/ת להצטרף לרשימת ההמתנה של טיול הגלישה למקסיקו – סלאדיטה, חלון ראשון (28/11–15/12/2026) 🏄",
     image: "/images/mexico.jpg",
   },
   {
@@ -185,10 +185,10 @@ export const CLINICS: Clinic[] = [
     descHe: "אחת מהפוינטברייקים הטובים במקסיקו — נבנה ללונגבורד. לינה בווילה מודרנית על חוף הים עם שף ובריכה.",
     tags: ["Longboard paradise", "Villa stay", "Chef meals"],
     tagsHe: ["גן עדן ללונגבורד", "ווילה על הים", "שף"],
-    status: "open",
+    status: "full",
     gradient: "linear-gradient(145deg, #2e0a1c 0%, #8a1a50 60%, #e0407a 100%)",
     accentColor: "#e0407a",
-    waMsg: "שלום עומר, אני מעוניין/ת לשמוע עוד על טיול גלישה למקסיקו – סלאדיטה, חלון שני (15/12–26/12/2026) 🏄",
+    waMsg: "שלום עומר, אני מעוניין/ת להצטרף לרשימת ההמתנה של טיול הגלישה למקסיקו – סלאדיטה, חלון שני (15/12–26/12/2026) 🏄",
     image: "/images/mexico.jpg",
   },
   {
@@ -333,14 +333,44 @@ export const clinicsOf = (d: Destination) =>
 
 /* ── Time-aware helpers ── */
 
+const MONTHS_HE = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+const MONTHS_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MONTHS_EN_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
 /** `today` is "YYYY-MM-DD"; an empty string means "not known yet" (server render). */
 export const isPast = (c: Clinic, today: string) => !!today && !c.tba && c.end < today;
 
-/** Upcoming trips first (soonest at the front), finished ones after them. */
+/** Under way right now. */
+export const isRunning = (c: Clinic, today: string) => !!today && !c.tba && c.start <= today && today <= c.end;
+
+/** A dated trip you can still sign up for: not started, not full. */
+export const isJoinable = (c: Clinic, today: string) => !c.tba && c.status !== "full" && c.start > today;
+
+/**
+ * When a trip can next be joined: its own start if there is still room, or the
+ * same dates a year on once it is full, running or finished.
+ */
+export const nextRunStart = (c: Clinic, today: string): string =>
+  c.tba || isJoinable(c, today) ? c.start : `${Number(c.start.slice(0, 4)) + 1}${c.start.slice(4)}`;
+
+const nextRunOf = (d: Destination, today: string) =>
+  clinicsOf(d).map((c) => nextRunStart(c, today)).sort()[0] ?? "9999";
+
+/**
+ * Destinations in the order you could go: the closest date with room first,
+ * then round the year (as of late 2026: Sri Lanka, Nicaragua, Angola,
+ * Indonesia, Philippines, El Salvador, Mexico).
+ */
+export const closestFirst = (today: string) => (a: Destination, b: Destination) =>
+  nextRunOf(a, today).localeCompare(nextRunOf(b, today));
+
+/** Trips for the destinations list: the ones with room first, then by date. */
 export const byUpcoming = (today: string) => (a: Clinic, b: Clinic) => {
-  const pa = isPast(a, today), pb = isPast(b, today);
-  if (pa !== pb) return pa ? 1 : -1;
-  return a.start.localeCompare(b.start);
+  const ja = isJoinable(a, today), jb = isJoinable(b, today);
+  if (ja !== jb) return ja ? -1 : 1;
+  // A full trip that is still ahead keeps its own date; a finished one sorts by its next run.
+  const key = (c: Clinic) => (isPast(c, today) || isRunning(c, today) ? nextRunStart(c, today) : c.start);
+  return key(a).localeCompare(key(b));
 };
 
 /**
@@ -360,8 +390,8 @@ const STATUS_LABEL: Record<"he" | "en", Record<ClinicStatus, string>> = {
 };
 
 /* ── Pre-booking ──
- * A trip that has already run, or whose dates are not set yet, is never taken
- * down: it takes pre-bookings for its next run, in one of two group sizes. */
+ * A trip that has already run, is under way, or has no dates yet is never
+ * taken down: it takes pre-bookings for its next run, in one of two group sizes. */
 
 export type GroupKind = "vip" | "regular";
 export const GROUPS: { id: GroupKind; he: string; en: string; sizeHe: string; sizeEn: string }[] = [
@@ -369,25 +399,42 @@ export const GROUPS: { id: GroupKind; he: string; en: string; sizeHe: string; si
   { id: "regular", he: "קבוצה רגילה", en: "Regular group", sizeHe: "10–12 משתתפים", sizeEn: "10–12 people" },
 ];
 
-export const isPrebook = (c: Clinic, today: string) => isPast(c, today) || !!c.tba;
+export const isPrebook = (c: Clinic, today: string) => isPast(c, today) || isRunning(c, today) || !!c.tba;
 
-const MONTHS_HE = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
-const MONTHS_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+/** The middle day of a trip: the month most of it falls in. */
+const midpoint = (c: Clinic) => new Date((Date.parse(c.start) + Date.parse(c.end)) / 2);
 
-/** The year a pre-booking is for: the year after a finished trip, or the trip's own. */
-export const prebookYear = (c: Clinic) => Number(c.start.slice(0, 4)) + (c.tba ? 0 : 1);
+/** The year a pre-booking is for: the year after the trip, or the trip's own when it has no dates yet. */
+export const prebookYear = (c: Clinic) => (c.tba ? Number(c.start.slice(0, 4)) : midpoint(c).getUTCFullYear() + 1);
 
-/** When the next run is expected: the same month a year on, e.g. "September 2027". */
+/**
+ * When the next run is expected: the same month a year on, e.g. "November
+ * 2027". Deliberately a month and not a date, since the dates are not set.
+ */
 export const prebookSeason = (c: Clinic, lang: "he" | "en") => {
   if (c.tba) return (lang === "he" ? c.datesHe : c.dates).split(" · ")[0];
-  const m = Number(c.start.slice(5, 7)) - 1;
-  return `${(lang === "he" ? MONTHS_HE : MONTHS_EN)[m]} ${prebookYear(c)}`;
+  return `${(lang === "he" ? MONTHS_HE : MONTHS_EN)[midpoint(c).getUTCMonth()]} ${prebookYear(c)}`;
 };
+
+/**
+ * The short date a destination wears on the home screen: the day its next
+ * trip with room starts, or the month of its next run.
+ */
+export function closestDate(d: Destination, today: string, lang: "he" | "en"): string {
+  const trips = clinicsOf(d).slice().sort((a, b) => nextRunStart(a, today).localeCompare(nextRunStart(b, today)));
+  const c = trips[0];
+  if (!c) return "";
+  if (!isJoinable(c, today)) return prebookSeason(c, lang);
+  const [y, m, day] = c.start.split("-").map(Number);
+  return lang === "he" ? `${day} ב${MONTHS_HE[m - 1]} ${y}` : `${MONTHS_EN_SHORT[m - 1]} ${day}, ${y}`;
+}
 
 /** The line a trip's status chip shows right now. */
 export function statusText(c: Clinic, today: string, lang: "he" | "en"): string {
   const he = lang === "he";
-  if (isPrebook(c, today)) return he ? `הרשמה מוקדמת ל-${prebookYear(c)}` : `Pre-booking for ${prebookYear(c)}`;
+  if (isPast(c, today)) return he ? "כבר היה" : "Already happened";
+  if (isRunning(c, today)) return he ? "קורה עכשיו" : "Happening now";
+  if (c.tba) return he ? "הרשמה מוקדמת פתוחה" : "Pre-booking open";
   if (c.status === "open" && c.spotsLeft != null) {
     if (c.spotsLeft === 1) return he ? "נשאר מקום אחד" : "1 spot left";
     return he ? `נשארו ${c.spotsLeft} מקומות` : `${c.spotsLeft} spots left`;
@@ -395,9 +442,11 @@ export function statusText(c: Clinic, today: string, lang: "he" | "en"): string 
   return STATUS_LABEL[lang][c.status];
 }
 
-/** Chip colour on a dark surface: calm for pre-booking, warm when seats are few. */
+/** Chip colour on a dark surface: quiet once a trip is over, warm when seats are few. */
 export function statusColor(c: Clinic, today: string): string {
-  if (isPrebook(c, today)) return "#8B6FF0";
+  if (isPast(c, today)) return "#bbbbbb";
+  if (isRunning(c, today)) return "#3ddc84";
+  if (c.tba) return "#8B6FF0";
   if (c.status === "full") return "#ff6b5b";
   if (c.status === "soon") return "#bbbbbb";
   return c.spotsLeft != null && c.spotsLeft <= 3 ? "#F0A830" : "#3ddc84";

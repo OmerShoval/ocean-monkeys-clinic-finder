@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Map as MapIcon, CalendarDays, SquarePlus, MessageCircle } from "lucide-react";
 import {
-  GROUPS, clinicsOf, destinationOf, isPast, isPrebook, prebookSeason, prebookYear, statusColor, statusText, wa,
+  GROUPS, clinicsOf, destinationOf, isPast, isPrebook, isRunning, prebookSeason, prebookYear, statusColor, statusText, wa,
   type Clinic, type Destination, type GroupKind,
 } from "@/lib/clinics";
 import { BOARD_LABEL, directionLabel, profileOf } from "@/lib/locations";
@@ -187,6 +187,33 @@ function StatusChip({ clinic }: { clinic: Clinic }) {
   );
 }
 
+/**
+ * For a trip that is over (or under way): when it was, and the month the next
+ * one is expected. A month and not a date, because next year's dates are not set.
+ */
+function ThenAndNext({ clinic }: { clinic: Clinic }) {
+  const { lang } = useLang();
+  const he = lang === "he";
+  const today = useToday();
+  const running = isRunning(clinic, today);
+  if (!running && !isPast(clinic, today)) return null;
+  return (
+    <div className="grid grid-cols-2 gap-2 mb-3">
+      <div className="rounded-[20px] px-3.5 py-3" style={{ background: "rgba(255,255,255,0.06)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08)" }}>
+        <div className="label" style={{ color: "rgba(255,255,255,0.55)" }}>
+          {running ? (he ? "קורה עכשיו" : "Happening now") : (he ? "כבר היה" : "Already happened")}
+        </div>
+        <div className="tnum font-black text-[14.5px] leading-snug tracking-[-0.02em] mt-1">{he ? clinic.datesHe : clinic.dates}</div>
+      </div>
+      <div className="rounded-[20px] px-3.5 py-3" style={{ background: `${clinic.accentColor}26`, boxShadow: `inset 0 0 0 1px ${clinic.accentColor}88` }}>
+        <div className="label" style={{ color: "rgba(255,255,255,0.75)" }}>{he ? "הפעם הבאה" : "Next time"}</div>
+        <div className="tnum font-black text-[14.5px] leading-snug tracking-[-0.02em] mt-1">{prebookSeason(clinic, lang)}</div>
+        <div className="text-[11px] mt-0.5" style={{ color: "rgba(255,255,255,0.62)" }}>{he ? "תאריך מדויק בהמשך" : "Exact date to follow"}</div>
+      </div>
+    </div>
+  );
+}
+
 function InfoTab({ clinic, onJoin }: { clinic: Clinic; onJoin: () => void }) {
   const { lang } = useLang();
   const he = lang === "he";
@@ -202,6 +229,7 @@ function InfoTab({ clinic, onJoin }: { clinic: Clinic; onJoin: () => void }) {
 
   return (
     <div>
+      <ThenAndNext clinic={clinic} />
       <div className="relative overflow-hidden" style={{ height: 180, borderRadius: 22, background: "#111" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={clinic.image} alt={he ? clinic.nameHe : clinic.name} className="absolute inset-0 w-full h-full object-cover" />
@@ -267,7 +295,6 @@ function InfoTab({ clinic, onJoin }: { clinic: Clinic; onJoin: () => void }) {
 function DatesTab({ clinic }: { clinic: Clinic }) {
   const { lang } = useLang();
   const he = lang === "he";
-  const past = isPast(clinic, useToday());
   const events = EVENTS.filter((e) => e.clinicId === clinic.id && e.start === clinic.start);
   const nights = nightsBetween(clinic.start, clinic.end);
   const holidays = HOLIDAYS.filter((h) => h.kind !== "clinic" && h.date >= clinic.start && h.date <= clinic.end);
@@ -288,13 +315,7 @@ function DatesTab({ clinic }: { clinic: Clinic }) {
 
   return (
     <div>
-      {past && (
-        <div className="rounded-2xl px-3.5 py-3 mb-4 text-[13px] leading-snug" style={{ background: "rgba(255,255,255,0.06)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.82)" }}>
-          {he
-            ? `הטיול הזה כבר היה. הבא בתור: ${prebookSeason(clinic, "he")}, תאריכים מדויקים בהמשך. אפשר להירשם מראש בלשונית ההצטרפות.`
-            : `This trip has already run. Next up: ${prebookSeason(clinic, "en")}, exact dates to follow. You can pre-book in the Join tab.`}
-        </div>
-      )}
+      <ThenAndNext clinic={clinic} />
       <div className="flex items-center justify-between mb-3">
         <div>
           <div className="font-bold text-[15px]">{he ? clinic.datesHe : clinic.dates}</div>
@@ -335,6 +356,7 @@ function JoinTab({ clinic }: { clinic: Clinic }) {
   const he = lang === "he";
   const today = useToday();
   const prebook = isPrebook(clinic, today);
+  const running = isRunning(clinic, today);
   const full = clinic.status === "full";
   const [group, setGroup] = useState<GroupKind>("regular");
   const place = destinationOf(clinic.id)?.countryHe ?? clinic.nameHe;
@@ -353,7 +375,9 @@ function JoinTab({ clinic }: { clinic: Clinic }) {
         <p className="text-[13.5px] leading-relaxed mt-2" style={{ color: "rgba(255,255,255,0.75)" }}>
           {clinic.tba
             ? he ? "התאריכים המדויקים עוד לא נסגרו. נרשמים מראש ושומרים מקום. באיזו קבוצה?" : "The exact dates are not final yet. Pre-book and hold your place. Which group?"
-            : he ? "הטיול האחרון כבר היה, והבא כבר נבנה. נרשמים מראש ושומרים מקום. באיזו קבוצה?" : "The last trip has run and the next one is taking shape. Pre-book and hold your place. Which group?"}
+            : he
+              ? `הטיול של ${clinic.datesHe} ${running ? "כבר יצא לדרך" : "כבר היה"}. הבא: ${prebookSeason(clinic, "he")}, תאריך מדויק בהמשך. נרשמים מראש ושומרים מקום. באיזו קבוצה?`
+              : `The ${clinic.dates} trip ${running ? "is under way" : "has already happened"}. Next: ${prebookSeason(clinic, "en")}, exact date to follow. Pre-book and hold your place. Which group?`}
         </p>
 
         <div role="radiogroup" aria-label={he ? "סוג קבוצה" : "Group type"} className="grid grid-cols-2 gap-2.5 mt-4">

@@ -3,7 +3,8 @@
 import { motion } from "motion/react";
 import { useMemo } from "react";
 import { Sparkles } from "lucide-react";
-import { DESTINATIONS, clinicsOf } from "@/lib/clinics";
+import { DESTINATIONS, clinicsOf, closestDate, closestFirst } from "@/lib/clinics";
+import { useToday } from "@/lib/today";
 import { useLang } from "@/lib/lang-context";
 import { CORAL } from "@/lib/tokens";
 import { GlobeStickers } from "@/components/ui/cobe-globe-stickers";
@@ -32,6 +33,9 @@ export function StageView({
 }) {
   const { lang } = useLang();
   const he = lang === "he";
+  const today = useToday();
+  // Closest date with room first (rightmost in Hebrew), then round the year.
+  const ordered = useMemo(() => [...DESTINATIONS].sort(closestFirst(today)), [today]);
 
   const markers = useMemo(
     () => DESTINATIONS.map((d) => ({
@@ -131,11 +135,11 @@ export function StageView({
         style={{ paddingBottom: "calc(var(--nav-pad) + 10px)" }}
       >
         <div className="label text-center mb-2" style={{ color: "var(--ink-muted)" }}>
-          {he ? "או בחר יעד" : "or pick a destination"}
+          {he ? "הטיולים הקרובים" : "Coming up next"}
         </div>
         <div data-tour="chips" className="scroll-x" style={{ direction: he ? "rtl" : "ltr" }}>
           <div className="flex gap-2 px-4 mx-auto" style={{ width: "max-content" }}>
-            {DESTINATIONS.map((d) => {
+            {ordered.map((d) => {
               const on = focusId === d.id;
               const trips = clinicsOf(d).length;
               return (
@@ -143,7 +147,7 @@ export function StageView({
                   key={d.id}
                   whileTap={{ scale: 0.93 }}
                   onClick={() => onChip(d.id)}
-                  className="flex items-center gap-2 rounded-full h-11 ps-2 pe-4 text-[13px] font-extrabold border-0 cursor-pointer flex-shrink-0"
+                  className="flex items-center gap-2 rounded-full h-12 ps-2.5 pe-4 text-[13px] font-extrabold border-0 cursor-pointer flex-shrink-0"
                   style={{
                     background: on ? "var(--ink)" : "var(--surface)",
                     color: on ? "var(--canvas)" : "var(--ink-2)",
@@ -152,7 +156,12 @@ export function StageView({
                   }}
                 >
                   <span className="text-[22px] leading-none">{d.flag}</span>
-                  <span>{he ? d.countryHe : d.country}</span>
+                  <span className="flex flex-col items-start leading-[1.15]">
+                    <span>{he ? d.countryHe : d.country}</span>
+                    <span className="tnum text-[10.5px] font-semibold" style={{ opacity: on ? 0.75 : 0.6 }}>
+                      {closestDate(d, today, lang)}
+                    </span>
+                  </span>
                   {trips > 1 && (
                     <span
                       className="tnum text-[10px] px-1.5 py-0.5 rounded-full"

@@ -2,7 +2,7 @@
 
 import { motion, AnimatePresence } from "motion/react";
 import { useCallback, useState } from "react";
-import { CLINICS, DESTINATIONS, byUpcoming, destinationOf, statusColor, statusText, type Clinic, type Level, type WaveType } from "@/lib/clinics";
+import { CLINICS, DESTINATIONS, byUpcoming, destinationOf, isPast, isRunning, prebookSeason, statusColor, statusText, type Clinic, type Level, type WaveType } from "@/lib/clinics";
 import { BOARD_LABEL, directionLabel, profileOf, type Board, type Direction } from "@/lib/locations";
 import { useLang } from "@/lib/lang-context";
 import { useToday } from "@/lib/today";
@@ -46,7 +46,7 @@ export function CategoriesView() {
 
   const today = useToday();
   const cat = CATS.find(c => c.id === active)!;
-  // Trips you can still join come first; finished ones follow.
+  // Trips with room come first, then the rest by date.
   const visible = CLINICS.filter(cat.filter).sort(byUpcoming(today));
   const current = visible[Math.min(index, visible.length - 1)];
 
@@ -146,6 +146,9 @@ export function CategoriesView() {
                   <dl className="mt-3 w-full max-w-[300px] text-[12.5px]">
                     {[
                       [he ? "תאריכים" : "Dates", he ? current.datesHe : current.dates],
+                      ...(isPast(current, today) || isRunning(current, today)
+                        ? [[he ? "הפעם הבאה" : "Next time", prebookSeason(current, lang)]]
+                        : []),
                       [he ? "רמה" : "Level", current.levels.map(l => (he ? LEVELS_HE : LEVELS_EN)[l]).join(" · ")],
                       ...(profile ? [
                         [he ? "גלשנים" : "Boards", profile.boards.map(b => BOARD_LABEL[b][lang]).join(" · ")],
