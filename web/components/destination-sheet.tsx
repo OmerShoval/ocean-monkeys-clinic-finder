@@ -34,7 +34,8 @@ export function DestinationSheet({
   const { lang } = useLang();
   const he = lang === "he";
   const clinics = clinicsOf(destination);
-  const [clinicId, setClinicId] = useState(initialClinicId ?? clinics[0]?.id);
+  // Opens on the date that still has room, when one does.
+  const [clinicId, setClinicId] = useState(initialClinicId ?? (clinics.find((c) => c.status !== "full") ?? clinics[0])?.id);
   const [tab, setTab] = useState<Tab>("info");
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };

@@ -210,10 +210,10 @@ export const CLINICS: Clinic[] = [
     descHe: "הגלים הידידותיים ביותר שלנו. בריכות חול לתורות ראשונות, פוינטים ללונגבורד, ולינה בהרי אלה.",
     tags: ["Beginner-friendly", "Ella overnight", "Nature & culture"],
     tagsHe: ["ידידותי למתחילים", "לינה באלה", "טבע ותרבות"],
-    status: "open",
+    status: "full",
     gradient: "linear-gradient(145deg, #1e1000 0%, #7a3800 60%, #e07820 100%)",
     accentColor: "#e07820",
-    waMsg: "שלום עומר, אני מעוניין/ת לשמוע עוד על טיול גלישה לסרי לנקה – חלון ראשון (14–23 ינואר 2027) 🌊",
+    waMsg: "שלום עומר, אני מעוניין/ת להצטרף לרשימת ההמתנה של טיול הגלישה לסרי לנקה – חלון ראשון (14–23 ינואר 2027) 🌊",
     image: "/images/sri-lanka.jpg",
   },
   {
@@ -345,11 +345,13 @@ export const byUpcoming = (today: string) => (a: Clinic, b: Clinic) => {
 
 /**
  * The next trip a destination runs, if one is on the books: the first that
- * has not started yet, or failing that the one running right now.
+ * has not started yet and still has room, or failing that the nearest one.
  */
 export const nextClinicOf = (d: Destination, today: string): Clinic | undefined => {
   const live = clinicsOf(d).filter((c) => !isPast(c, today)).sort((a, b) => a.start.localeCompare(b.start));
-  return live.find((c) => c.start > today) ?? live[0];
+  const ahead = live.filter((c) => c.start > today);
+  // A date with room beats a full one that comes sooner.
+  return ahead.find((c) => c.status !== "full") ?? ahead[0] ?? live[0];
 };
 
 const STATUS_LABEL: Record<"he" | "en", Record<ClinicStatus, string>> = {
