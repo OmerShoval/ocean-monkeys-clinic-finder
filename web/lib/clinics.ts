@@ -353,7 +353,7 @@ export const DESTINATIONS: Destination[] = [
   { id: "philippines", country: "Philippines", countryHe: "פיליפינים",  flag: "🇵🇭", location: [ 9.85,  126.05], clinicIds: ["phil1", "phil2"] },
   { id: "srilanka",    country: "Sri Lanka",   countryHe: "סרי לנקה",   flag: "🇱🇰", location: [ 5.97,   80.36], clinicIds: ["srilanka1", "srilanka2"], fit: { he: "גולשים עצמאיים, כל הרמות", en: "Independent surfers, all levels" } },
   { id: "elsalvador",  country: "El Salvador", countryHe: "אל סלבדור",  flag: "🇸🇻", location: [13.70,  -89.20], clinicIds: ["elsalvador"] },
-  { id: "mexico",      country: "Mexico",      countryHe: "מקסיקו",     flag: "🇲🇽", location: [17.70, -101.50], clinicIds: ["mexico", "mexico2", "mexico2027"], fromPrice: true, fit: { he: "סלאדיטה, לונגבורד, קבוצה קטנה", en: "Saladita, longboard, small group" } },
+  { id: "mexico",      country: "Mexico",      countryHe: "מקסיקו",     flag: "🇲🇽", location: [17.70, -101.50], clinicIds: ["mexico", "mexico2", "mexico2027"], fromPrice: true, fit: { he: "סאלאדיטה, לונגבורד, קבוצה קטנה", en: "Saladita, longboard, small group" } },
   { id: "nicaragua",   country: "Nicaragua",   countryHe: "ניקרגואה",   flag: "🇳🇮", location: [11.45,  -86.06], clinicIds: ["nicaragua"], fit: { he: "גולשים עצמאיים, כל הרמות", en: "Independent surfers, all levels" } },
   { id: "angola",      country: "Angola",      countryHe: "אנגולה",     flag: "🇦🇴", location: [-9.68,   13.18], clinicIds: ["angola"], fit: { he: "גולשים עצמאיים, גל ארוך ורך", en: "Independent surfers, a long soft wave" } },
 ];
