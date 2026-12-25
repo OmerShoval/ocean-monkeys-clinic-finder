@@ -91,13 +91,14 @@ h2{font-size:clamp(42px,8vw,84px);text-align:center}
 .who .two{display:grid;gap:clamp(30px,5vw,80px);align-items:center;margin-top:clamp(30px,5vw,60px)}
 .who .ph{border-radius:30px;overflow:hidden;aspect-ratio:1/1.02}
 .who .ph img{width:100%;height:100%;object-fit:cover;object-position:56% 60%}
+.who .if{font-weight:800;font-size:clamp(17px,1.9vw,20px);color:var(--mute)}
 .who li{padding:18px 0;border-bottom:1.5px solid var(--line);font-weight:900;font-size:clamp(23px,3.1vw,36px);letter-spacing:-.035em;line-height:1.12;text-wrap:balance}
 .who .no{margin-top:20px;color:var(--mute);font-weight:600;font-size:clamp(16px,1.8vw,19px);line-height:1.45;text-wrap:pretty}
 
 .read{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:10px;font-weight:800;font-size:16px;text-underline-offset:4px}
 #terms{scroll-margin-top:92px}
 /* saving a place, and the terms */
-.save{padding:clamp(70px,10vw,120px) 0 clamp(120px,14vw,170px)}
+.save{padding:clamp(90px,11vw,140px) 0 clamp(70px,9vw,110px)}
 .steps{display:grid;gap:14px;margin-top:clamp(28px,5vw,52px)}
 .steps li{background:#fff;border-radius:30px;padding:clamp(22px,3vw,32px)}
 .steps i{display:block;font-style:normal;font-weight:900;font-size:clamp(46px,6vw,64px);letter-spacing:-.05em;line-height:.9;color:var(--sun)}
@@ -106,11 +107,14 @@ h2{font-size:clamp(42px,8vw,84px);text-align:center}
 .terms{max-width:760px;margin:16px auto 0;background:var(--soft);border-radius:30px;padding:clamp(24px,3.6vw,36px) clamp(20px,3.4vw,34px)}
 .terms h3{font-weight:900;font-size:clamp(27px,3.4vw,36px);letter-spacing:-.04em;line-height:1.1;margin-bottom:6px}
 .terms .why{border-top:1.5px solid #d8d3c4;padding-top:18px}
+.terms h4{font-weight:900;font-size:18.5px;letter-spacing:-.025em;margin-bottom:5px}
+.terms dd b{display:block;font-weight:900;font-size:clamp(23px,2.6vw,27px);letter-spacing:-.035em;line-height:1.15;color:var(--ink);margin-bottom:5px}
 .terms p,.terms dd{font-weight:600;font-size:16.5px;line-height:1.5;color:#3f3f39;text-wrap:pretty}
 .terms p+p{margin-top:10px}
 .terms dl{margin-top:20px}
 .terms dl>div{padding:18px 0;border-top:1.5px solid #d8d3c4}
-.terms dt{font-weight:900;font-size:18.5px;letter-spacing:-.025em;margin-bottom:5px}
+.terms dt{font-weight:800;font-size:16.5px;color:#3f3f39;margin-bottom:5px}
+@media(min-width:760px){.terms dl>div{display:grid;grid-template-columns:15em 1fr;gap:24px}.terms dt{padding-top:5px}}
 /* the wave */
 .wave{color:#fff;--stroke:#fff;background:var(--deep);padding:clamp(120px,15vw,190px) 0 clamp(90px,12vw,150px);overflow:hidden}
 .wave .bg{position:absolute;inset:0}
@@ -143,6 +147,8 @@ h2{font-size:clamp(42px,8vw,84px);text-align:center}
 .day time,.day .t{display:block;font-weight:900;font-size:clamp(25px,3.4vw,40px);letter-spacing:-.03em;color:#ffb59b;line-height:1.1}
 .day h3{font-weight:900;font-size:clamp(40px,7.4vw,92px);letter-spacing:-.05em;line-height:.98;margin-top:4px;text-wrap:balance}
 .day p{margin-top:12px;font-weight:600;font-size:clamp(16.5px,2vw,22px);line-height:1.42;max-width:25em;text-wrap:pretty}
+/* an upright photo on a wide screen stands whole on its side of the frame */
+@media(min-aspect-ratio:1/1){.day .tall{background:var(--deep)}.day .tall>img{inset:0 auto 0 0;width:58%;object-position:50% 78%;-webkit-mask:linear-gradient(90deg,#000 62%,transparent);mask:linear-gradient(90deg,#000 62%,transparent)}}
 .day .sky{display:none}
 .js .day .run{height:calc(100svh + 7*62svh)}
 .js .day .pin{position:sticky;top:0;height:100svh;min-height:520px;overflow:hidden}
@@ -198,7 +204,8 @@ h2{font-size:clamp(42px,8vw,84px);text-align:center}
 .omer .ph img{width:100%;height:100%;object-fit:cover;object-position:46% 60%}
 .omer h2{text-align:start;font-size:clamp(44px,6.6vw,78px)}
 .omer p{margin-top:18px;font-size:clamp(17px,1.9vw,21px);font-weight:600;color:#c3dad9;max-width:29em;text-wrap:pretty}
-.omer blockquote{margin-top:22px;font-weight:900;font-size:clamp(23px,3vw,34px);letter-spacing:-.03em;line-height:1.16;color:#fff;text-wrap:balance}
+.omer .vow{margin-top:22px;font-weight:900;font-size:clamp(23px,3vw,34px);letter-spacing:-.03em;line-height:1.16;color:#fff;text-wrap:balance}
+.omer .sign{margin-top:14px;font-weight:800}
 
 .last{height:min(92svh,820px);min-height:560px;overflow:hidden;color:#fff;--stroke:#fff;background:var(--deep)}
 .last>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -252,12 +259,12 @@ main [tabindex="-1"]:focus{outline:none}
       <p class="when soft"><span class="num">5</span> עד <span class="num">15</span> בדצמבר <span class="num">2027</span>, מקסיקו</p>
     </div>
     <div class="go soft">
-      <p class="s">סדנת לונגבורד קטנה עם עומר שובל. גולשים, לומדים ומשתפרים, כל יום.</p>
+      <p class="s">סדנת לונגבורד עם עומר שובל. כל יום גולשים, רואים את הגלים שלכם בסרטון, וחוזרים למים.</p>
       <div class="row">
         <a class="btn sun" data-join data-track="saladita-join">לשמור מקום</a>
         <a class="btn ghost" href="#included">מה כלול</a>
       </div>
-      <p class="fine">מ־<span class="num">$4,150</span>, בלי הטיסה</p>
+      <p class="fine">מ־<span class="num">$4,150</span> לגולש, לא כולל טיסה</p>
     </div>
   </div>
   <div class="edge" data-edge="#f9f8f4"></div>
@@ -274,19 +281,20 @@ main [tabindex="-1"]:focus{outline:none}
   <div class="two">
     <div class="ph wipe"><img src="/saladita/hadas.webp" alt="הדס גולשת בסאלאדיטה" loading="lazy"></div>
     <div>
+      <p class="if rise">הסדנה בשבילכם אם אתם</p>
       <ul>
         <li class="rise">כבר גולשים לבד, ורוצים להשתפר באמת</li>
         <li class="rise">אוהבים לונגבורד, או סקרנים להתחיל</li>
-        <li class="rise">רוצים מאמן שמכיר אותם, כל יום ובכל גל</li>
+        <li class="rise">רוצים מאמן שמכיר אתכם, כל יום ובכל גל</li>
       </ul>
-      <p class="no rise">זו סדנה, לא ריטריט. קמים מוקדם, עובדים על דבר אחד בכל פעם, וגם צוחקים הרבה. הגל כאן הוא ללונגבורד, אז לשורטבורד עדיף יעד אחר.</p>
+      <p class="no rise">זו סדנה, לא ריטריט. קמים מוקדם, עובדים על דבר אחד בכל פעם וצוחקים הרבה. הגל כאן נולד ללונגבורד. לשורטבורד עדיף יעד אחר.</p>
     </div>
   </div>
 </div></section>
 
 <section class="wave" id="wave"><div class="bg"><img src="/saladita/raz.webp" alt="" loading="lazy"></div><div class="edge top" data-edge="#f9f8f4"></div><div class="wrap">
-  <h2 class="lift"><span class="mask"><span>נבנה לאט.</span></span> <span class="mask"><span class="out">נמשך ונמשך.</span></span></h2>
-  <p class="lead rise">פוינט ברייק ארוך עם שלושה חלקים. לומדים לקרוא אותם, ואז לחבר ביניהם.</p>
+  <h2 class="lift"><span class="mask"><span>גל אחד.</span></span> <span class="mask"><span class="out">שלושה חלקים.</span></span></h2>
+  <p class="lead rise">פוינט ברייק ארוך. לומדים לקרוא כל חלק, ואז לחבר את כולם לגלישה אחת.</p>
   <div class="line" id="line">
     <svg viewBox="0 0 1000 170" aria-hidden="true"><path class="g" d="M990 34C880 20 830 96 720 100 600 104 560 52 440 58 320 64 300 132 200 128 120 124 70 96 10 112"/><path class="w" d="M990 34C880 20 830 96 720 100 600 104 560 52 440 58 320 64 300 132 200 128 120 124 70 96 10 112"/>
       <g id="board"><g class="b"><path d="M-30 0C-21-11 10-12 31 0 10 12-21 11-30 0Z" fill="#fff" stroke="#0a0a09" stroke-width="2.6"/><path d="M-24 0H25" stroke="#ff7a50" stroke-width="2.6"/></g></g></svg>
@@ -298,7 +306,7 @@ main [tabindex="-1"]:focus{outline:none}
   </ul>
   <div class="rancho">
     <img class="rise" src="/saladita/boat.webp" alt="הסירה שלוקחת אותנו לרנצ׳ו" loading="lazy">
-    <div class="rise"><h3>ופעמיים יוצאים בסירה.</h3><p>הרנצ׳ו הוא חוף אחר, קצת יותר תלול. מגיעים אליו בסירה מסאלאדיטה, ובבקרים טובים אנחנו לבד במים.</p></div>
+    <div class="rise"><h3>ופעמיים יוצאים בסירה.</h3><p>הרנצ׳ו הוא חוף אחר, עם גל קצת יותר תלול. מפליגים אליו מסאלאדיטה, ובבקרים טובים אנחנו לבד במים.</p></div>
   </div>
 </div></section>
 
@@ -307,21 +315,21 @@ main [tabindex="-1"]:focus{outline:none}
   <div class="run" id="run"><div class="pin">
     <div class="sky" id="sky" aria-hidden="true"><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="M940 100Q500-90 60 100"/></svg><i></i></div>
     <article><img src="/saladita/dawn.webp" alt="ההרים והים בבוקר" loading="lazy"><div><time class="num" datetime="05:00" style="text-align:right">05:00</time><h3>קמים לפני כולם</h3><p>מדיטציה משותפת וחימום, ואז הליכה קצרה לחוף. הגלשנים כבר מחכים שם.</p></div></article>
-    <article><img src="/saladita/party.webp" alt="שני גולשים על אותו גל" loading="lazy"><div><time class="num" datetime="06:15" style="text-align:right">06:15</time><h3>הסשן הראשון</h3><p>עד שעתיים במים. המאמנים המקומיים עוזרים להיכנס לגל, ועומר שם מיד אחרי כל אחד. מהחוף מצלמים הכול.</p></div></article>
+    <article><img src="/saladita/party.webp" alt="שני גולשים על אותו גל" loading="lazy"><div><time class="num" datetime="06:15" style="text-align:right">06:15</time><h3>הסשן הראשון</h3><p>עד שעתיים במים. המאמנים המקומיים עוזרים להיכנס לגל, ואני עובר ביניכם, אחד אחד. מהחוף מצלמים הכול.</p></div></article>
     <article><img src="/saladita/kitchen.webp" alt="המטבח ושולחן האוכל בווילה" loading="lazy"><div><p class="t" style="margin:0">אחרי הגלישה</p><h3>ארוחת בוקר מוכנה</h3><p>המבשלת שלנו מכינה אוכל מקסיקני, וכל מה שנבקש.</p></div></article>
-    <article><img src="/saladita/tablet.webp" alt="עומר מנתח סרטון עם תלמידה" loading="lazy"><div><time class="num" datetime="10:00" style="text-align:right">10:00</time><h3>אחד על אחד עם עומר</h3><p>שיחה אישית וניתוח וידאו של הגלים מהבוקר. כל יום מחדש.</p></div></article>
-    <article><img src="/saladita/hila.webp" alt="הילה גולשת בסאלאדיטה" loading="lazy"><div><p class="t" style="margin:0">צהריים</p><h3>חוזרים למים</h3><p>לנסות את מה שראינו בסרטון. בחצי מהימים יש גם סשן מודרך שני.</p></div></article>
-    <article><img style="object-position:14% 50%" src="/saladita/crew.webp" alt="הקבוצה בשקיעה על המרפסת" loading="lazy"><div><p class="t" style="margin:0">שקיעה</p><h3>כולם ביחד</h3><p>אוכלים משהו, צוחקים על הנפילות ומסתכלים על הים.</p></div></article>
-    <article><img src="/saladita/movie.webp" alt="ערב הקרנה בווילה" loading="lazy"><div><p class="t" style="margin:0">ערב</p><h3>ארוחת ערב והקרנה</h3><p>רואים את הגלים של היום על מסך גדול, כולם יחד.</p></div></article>
+    <article class="tall"><img src="/saladita/tablet.webp" alt="עומר מנתח סרטון עם תלמידה" loading="lazy"><div><time class="num" datetime="10:00" style="text-align:right">10:00</time><h3>אחד על אחד איתי</h3><p>רואים יחד את הגלים שלכם מהבוקר, ובוחרים דבר אחד לעבוד עליו. כל יום מחדש.</p></div></article>
+    <article><img src="/saladita/hila.webp" alt="הילה גולשת בסאלאדיטה" loading="lazy"><div><p class="t" style="margin:0">אחר הצהריים</p><h3>חוזרים למים</h3><p>מנסים במים את מה שראינו בסרטון. בחצי מהימים יש גם סשן מודרך שני.</p></div></article>
+    <article><img style="object-position:14% 50%" src="/saladita/crew.webp" alt="הקבוצה בשקיעה על המרפסת" loading="lazy"><div><p class="t" style="margin:0">שקיעה</p><h3>כולם ביחד</h3><p>יושבים מול הים, אוכלים משהו וצוחקים על הנפילות.</p></div></article>
+    <article><img src="/saladita/movie.webp" alt="ערב הקרנה בווילה" loading="lazy"><div><p class="t" style="margin:0">ערב</p><h3>ארוחת ערב והקרנה</h3><p>הגלים של היום על מסך גדול, כולם יחד.</p></div></article>
   </div></div>
 </section>
 
 <section class="inc" id="included"><div class="edge top" data-edge="#0b2a33"></div><div class="wrap">
-  <h2 class="lift"><span class="mask"><span>מגיעים.</span></span> <span class="mask"><span class="out">וזהו.</span></span></h2>
+  <h2 class="lift"><span class="mask"><span>אתם מגיעים.</span></span> <span class="mask"><span class="out">השאר מוכן.</span></span></h2>
   <div class="cols">
     <div class="card rise"><h3>כלול במחיר</h3><ul id="yes">
-      <li><div>ליווי אישי של עומר<small>במים, וניתוח וידאו אחד על אחד כל יום</small></div></li>
-      <li><div><span class="num">10</span> סשני בוקר ו־<span class="num">5</span> סשני ערב<small>עם מאמנים מקומיים</small></div></li>
+      <li><div>ליווי אישי שלי<small>במים, וניתוח וידאו אחד על אחד כל יום</small></div></li>
+      <li><div><span class="num">10</span> סשנים בבוקר ו־<span class="num">5</span> אחר הצהריים<small>עם מאמנים מקומיים</small></div></li>
       <li><div>צילום של הגלישה<small>כל יום, מהחוף</small></div></li>
       <li><div><span class="num">10</span> לילות בווילה עם בריכה<small>חדר פרטי או משותף</small></div></li>
       <li><div>ארוחת בוקר וערב<small>של מבשלת מקומית</small></div></li>
@@ -348,9 +356,19 @@ main [tabindex="-1"]:focus{outline:none}
   </div>
 </section>
 
-<section class="price" id="price"><div class="edge top" data-edge="#f9f8f4"></div><div class="wrap">
-  <h2 class="lift"><span class="mask"><span>כמה שיותר,</span></span> <span class="mask"><span class="out">פחות לכל אחד.</span></span></h2>
-  <p class="lead rise">קבוצה קטנה חולקת את אותו בית ואותו צוות, אז המחיר יורד כשהיא מתמלאת.</p>
+<section class="omer"><div class="edge top" data-edge="#f9f8f4"></div><div class="wrap two">
+  <div class="ph wipe"><img src="/saladita/omer.webp" alt="עומר שובל על גל" loading="lazy"></div>
+  <div>
+    <h2 class="lift"><span class="mask"><span>אני איתכם</span></span> <span class="mask"><span class="out">בכל גל.</span></span></h2>
+    <p class="rise"><span class="num">23</span> שנים של גלישה ברחבי העולם ו־<span class="num">48</span> סדנאות. סאלאדיטה היא הסדנה שלי: קטנה, אישית, במקום שאני חוזר אליו.</p>
+    <p class="vow rise">אכפת לי יותר מכולם, ואני אעשה יותר מכולם.</p>
+    <p class="sign rise">עומר שובל</p>
+  </div>
+</div></section>
+
+<section class="price" id="price"><div class="edge top" data-edge="#0b2a33"></div><div class="wrap">
+  <h2 class="lift"><span class="mask"><span>קבוצה מלאה,</span></span> <span class="mask"><span class="out">מחיר יורד.</span></span></h2>
+  <p class="lead rise">הבית והצוות אותו דבר לארבעה ולשישה. ככל שאנחנו יותר, כל אחד משלם פחות.</p>
   <div class="offer rise">
     <p class="q" id="q1">כמה גולשים בקבוצה?</p>
     <div class="pick" id="size" role="group" aria-labelledby="q1"><i></i><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button></div>
@@ -359,7 +377,7 @@ main [tabindex="-1"]:focus{outline:none}
     <p class="sum num" id="amount" aria-live="polite">$4,150</p>
     <p class="per" id="per"></p>
     <a class="btn sun" data-join data-track="saladita-join">לשמור מקום</a>
-    <p class="fine">נפתחת הודעה לעומר בוואטסאפ. בלי תשלום עכשיו.</p>
+    <p class="fine">נפתחת הודעה מוכנה אליי בוואטסאפ. בלי תשלום עכשיו.</p>
     <a class="read" href="#terms">לפני ששומרים מקום: תנאי הביטול</a>
   </div>
 </div></section>
@@ -367,35 +385,26 @@ main [tabindex="-1"]:focus{outline:none}
 <section class="save" id="save"><div class="edge top" data-edge="#efece3"></div><div class="wrap">
   <h2 class="lift"><span class="mask"><span>איך שומרים</span></span> <span class="mask"><span class="out">מקום.</span></span></h2>
   <ol class="steps" style="list-style:none">
-    <li class="rise"><i class="num" style="text-align:right">1</i><b>כותבים לעומר</b><span class="d">בוואטסאפ. ההודעה כבר מוכנה, רק לשלוח.</span></li>
-    <li class="rise" style="--d:.08s"><i class="num" style="text-align:right">2</i><b>רואים שזה מתאים</b><span class="d">מדברים על הרמה, על מה שרוצים לשפר ועל החדר.</span></li>
-    <li class="rise" style="--d:.16s"><i class="num" style="text-align:right">3</i><b>מקדמה של <span class="num">$1,000</span></b><span class="d">והמקום שמור.</span></li>
+    <li class="rise"><i class="num" style="text-align:right">1</i><b>כותבים לי</b><span class="d">בוואטסאפ. ההודעה כבר מוכנה, רק לשלוח.</span></li>
+    <li class="rise" style="--d:.08s"><i class="num" style="text-align:right">2</i><b>רואים שזה מתאים</b><span class="d">מדברים על הרמה שלכם, על מה שתרצו לשפר ועל החדר.</span></li>
+    <li class="rise" style="--d:.16s"><i class="num" style="text-align:right">3</i><b>מקדמה של <span class="num">$1,000</span></b><span class="d">והמקום שלכם שמור.</span></li>
   </ol>
   <div class="terms rise" id="terms">
     <h3>תנאי ביטול</h3>
-    <p>כדאי לקרוא לפני ששומרים מקום.</p>
+    <p>חשוב לי שתדעו את זה מראש, בלי הפתעות.</p>
     <dl>
-      <div><dt>ביטול <span class="num">50</span> יום או יותר לפני היציאה</dt><dd>החזר של <span class="num">75%</span> מעלות המלון, <span class="num">50%</span> מעלות ההדרכה ו־<span class="num">50%</span> מעלות הצלם והרכב.</dd></div>
-      <div><dt>ביטול פחות מ־<span class="num">50</span> יום לפני היציאה</dt><dd>אין החזר, אלא אם נמצא מחליף שמוסכם על שני הצדדים. מציאת המחליף באחריות מי שמבטל, ואז יוחזר כל הסכום בניכוי עלויות שכבר שולמו לספקים.</dd></div>
-      <div><dt>כוח עליון, למשל פרוץ מלחמה</dt><dd>יותר מחודש לפני היציאה: החזר מלא. פחות מחודש לפני: החזר של <span class="num">85%</span>.</dd></div>
+      <div><dt><span class="num">50</span> יום או יותר לפני היציאה</dt><dd><b>החזר חלקי</b><span class="num">75%</span> מעלות המלון, <span class="num">50%</span> מעלות ההדרכה ו־<span class="num">50%</span> מעלות הצלם והרכב.</dd></div>
+      <div><dt>פחות מ־<span class="num">50</span> יום לפני היציאה</dt><dd><b>אין החזר</b>אלא אם מצאתם מחליף ששנינו מסכימים עליו. אז מוחזר כל הסכום, פחות מה שכבר שולם לספקים.</dd></div>
+      <div><dt>כוח עליון, למשל מלחמה</dt><dd><b>החזר מלא, או <span class="num">85%</span></b>יותר מחודש לפני היציאה מוחזר הכול. פחות מחודש לפני מוחזרים <span class="num">85%</span>.</dd></div>
     </dl>
     <div class="why">
-    <p>הטיול הזה הוא לא מוצר מדף. אני מציע אותו לאנשים קרובים אליי, מתוך חיבור אישי ורצון ליצור משהו מיוחד ומעמיק, ברמה הכי גבוהה שיש.</p>
-    <p>מאחורי הקלעים אני סוגר מראש עם מלונות, צלמים, מדריכים ועוד. הם דורשים התחייבות מראש, לעיתים עד <span class="num">50%</span> מהתשלום הכולל. זו העבודה שלי, וזה מה שמאפשר לי להמשיך ליצור את הקסם הזה.</p>
+    <h4>למה ככה</h4>
+    <p>הסדנה הזאת היא לא מוצר מדף. אני בונה אותה מתוך חיבור אישי, ברמה הכי גבוהה שאני יודע. בשביל זה אני סוגר מראש מלון, צלמים, מדריכים ורכב, ולפעמים הם דורשים התחייבות של עד <span class="num">50%</span> מהתשלום. זו הפרנסה שלי, וזה מה שמאפשר לי להמשיך ליצור את הקסם הזה.</p>
     </div>
   </div>
 </div></section>
 
-<section class="omer"><div class="edge top" data-edge="#f9f8f4"></div><div class="wrap two">
-  <div class="ph wipe"><img src="/saladita/omer.webp" alt="עומר שובל על גל" loading="lazy"></div>
-  <div>
-    <h2 class="lift"><span class="mask"><span>עומר איתכם</span></span> <span class="mask"><span class="out">בכל גל.</span></span></h2>
-    <p class="rise"><span class="num">23</span> שנים של גלישה ברחבי העולם ו־<span class="num">48</span> סדנאות. סאלאדיטה היא הסדנה שלו: קטנה, אישית, ובמקום שהוא חוזר אליו.</p>
-    <blockquote class="rise">״אכפת לי יותר מכולם, ואני אעשה יותר מכולם.״</blockquote>
-  </div>
-</div></section>
-
-<section class="last"><img src="/saladita/water.webp" alt="" loading="lazy"><div class="wrap">
+<section class="last"><img src="/saladita/water.webp" alt="" loading="lazy"><div class="edge top" data-edge="#f9f8f4"></div><div class="wrap">
   <h2 class="lift"><span class="mask"><span>נתראה</span></span> <span class="mask"><span class="out">במים.</span></span></h2>
   <p class="when rise"><span class="num">5</span> עד <span class="num">15</span> בדצמבר <span class="num">2027</span></p>
   <a class="btn sun rise" data-join data-track="saladita-join">לשמור מקום</a>
