@@ -1,178 +1,30 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import { useState } from "react";
-import { HOLIDAYS, CLINIC_RANGES, clinicDateRange, type Holiday } from "@/lib/holidays";
-import { CLINICS } from "@/lib/clinics";
+import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { ReactLenis, useLenis, type LenisRef } from "lenis/react";
+import "lenis/dist/lenis.css";
+import { CLINICS, destinationOf, type Clinic } from "@/lib/clinics";
+import { EVENTS, eventsByDate, type CalEvent } from "@/lib/events";
+import { EventMonth, HE_MONTHS, EN_MONTHS, HOLIDAY_COLOR, holidayMap, type DayInfo } from "@/components/event-month";
+import { DestinationSheet } from "@/components/destination-sheet";
 import { useLang } from "@/lib/lang-context";
+import { useToday } from "@/lib/today";
 
-const HE_MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
-const EN_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const HE_DAYS   = ["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
-const EN_DAYS   = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-/* ── Precompute date maps once ── */
-const clinicColorMap: Record<string, string[]> = {};
-CLINIC_RANGES.forEach(r => {
-  clinicDateRange(r.start, r.end).forEach(d => {
-    (clinicColorMap[d] ??= []).push(r.color);
-  });
-});
-
-const holidayMap: Record<string, Holiday[]> = {};
-HOLIDAYS.forEach(h => { (holidayMap[h.date] ??= []).push(h); });
-
-const TODAY = new Date().toISOString().slice(0, 10);
-
-function pad(n: number) { return String(n).padStart(2, "0"); }
-function toDS(y: number, m: number, d: number) { return `${y}-${pad(m + 1)}-${pad(d)}`; }
-function daysInMonth(y: number, m: number) { return new Date(y, m + 1, 0).getDate(); }
-function firstDow(y: number, m: number) { return new Date(y, m, 1).getDay(); }
-
-interface DayInfo { day: number; dateStr: string; clinicColors: string[]; holidays: Holiday[]; isToday: boolean }
-
-function MonthGrid({ year, month, selected, onDay, lang }: {
-  year: number; month: number; selected: string | null; onDay: (d: DayInfo) => void; lang: "he" | "en";
-}) {
-  const dim  = daysInMonth(year, month);
-  const fill = firstDow(year, month);
-
-  const days: (DayInfo | null)[] = Array(fill).fill(null);
-  for (let d = 1; d <= dim; d++) {
-    const ds = toDS(year, month, d);
-    days.push({ day: d, dateStr: ds, clinicColors: clinicColorMap[ds] ?? [], holidays: holidayMap[ds] ?? [], isToday: ds === TODAY });
-  }
-
-  const MONTHS = lang === "he" ? HE_MONTHS : EN_MONTHS;
-  const DAYS   = lang === "he" ? HE_DAYS   : EN_DAYS;
-
-  return (
-    <div className="mb-8">
-      <div className="text-center font-black text-[17px] mb-3" style={{ fontFamily: "var(--font-heebo)", color: "var(--ink)", letterSpacing: "-0.01em" }}>
-        {MONTHS[month]} {year}
-      </div>
-
-      <div className="grid grid-cols-7 mb-1">
-        {DAYS.map(d => (
-          <div key={d} className="text-center text-[11px] font-bold py-1" style={{ color: "var(--ink-muted)" }}>{d}</div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-7 gap-y-0.5">
-        {days.map((info, i) => {
-          if (!info) return <div key={`e${i}`} className="h-12" />;
-          const isSel     = info.dateStr === selected;
-          const hasClinic = info.clinicColors.length > 0;
-          const hasHebrew = info.holidays.some(h => h.kind === "hebrew");
-          const hasWorld  = info.holidays.some(h => h.kind === "world");
-          const primary   = info.clinicColors[0];
-          const hasAny    = hasClinic || hasHebrew || hasWorld;
-
-          return (
-            <motion.button
-              key={info.dateStr}
-              whileTap={{ scale: 0.85 }}
-              onClick={() => onDay(info)}
-              className="flex flex-col items-center justify-center h-12 rounded-2xl border-0 cursor-pointer relative"
-              style={{ background: isSel ? "var(--ink)" : hasClinic ? `${primary}1a` : "transparent" }}
-            >
-              <span
-                className="text-[14px] font-bold w-8 h-8 flex items-center justify-center rounded-full"
-                style={{
-                  fontFamily: "var(--font-heebo)",
-                  color: isSel ? "var(--canvas)" : info.isToday ? "var(--coral)" : "var(--ink)",
-                  background: info.isToday && !isSel ? "rgba(204,120,92,0.12)" : "transparent",
-                }}
-              >
-                {info.day}
-              </span>
-
-              {hasAny && (
-                <div className="flex gap-0.5 mt-0.5 h-1.5 items-center absolute bottom-1">
-                  {hasClinic && <div className="w-1.5 h-1.5 rounded-full" style={{ background: isSel ? "#fff" : primary }} />}
-                  {hasHebrew && <div className="w-1.5 h-1.5 rounded-full" style={{ background: isSel ? "#fff" : "#8B6FF0" }} />}
-                  {hasWorld  && <div className="w-1.5 h-1.5 rounded-full" style={{ background: isSel ? "#fff" : "#F0A830" }} />}
-                </div>
-              )}
-            </motion.button>
-          );
-        })}
-      </div>
-    </div>
-  );
+/** Every Lenis scroll tells ScrollTrigger, so the month reveals stay in step. */
+function SyncScrollTrigger() {
+  useLenis(ScrollTrigger.update);
+  return null;
 }
 
-/* ── Selected-day detail card ── */
-function DayDetail({ dateStr, onClose, lang }: { dateStr: string; onClose: () => void; lang: "he" | "en" }) {
-  const holidays      = holidayMap[dateStr] ?? [];
-  const colors        = clinicColorMap[dateStr] ?? [];
-  const MONTHS        = lang === "he" ? HE_MONTHS : EN_MONTHS;
-
-  const activeClinics = CLINIC_RANGES
-    .filter(r => colors.includes(r.color))
-    .map(r => CLINICS.find(c => c.id === r.id)!)
-    .filter(Boolean);
-
-  if (!holidays.length && !activeClinics.length) return null;
-
-  const [y, m, d] = dateStr.split("-").map(Number);
-  const label = lang === "he" ? `${d} ${MONTHS[m - 1]} ${y}` : `${MONTHS[m - 1]} ${d}, ${y}`;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 8, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 4, scale: 0.97 }}
-      transition={{ duration: 0.22 }}
-      className="mx-4 mb-4 rounded-3xl overflow-hidden flex-shrink-0"
-      style={{ background: "var(--surface)", border: "1px solid var(--line)" }}
-    >
-      <div className="flex items-center justify-between px-4 py-3" style={{ direction: lang === "he" ? "rtl" : "ltr", borderBottom: "1px solid var(--line)" }}>
-        <span className="font-black text-[15px]" style={{ fontFamily: "var(--font-heebo)", color: "var(--ink)" }}>{label}</span>
-        <button onClick={onClose} className="w-7 h-7 rounded-full flex items-center justify-center border-0 cursor-pointer text-sm" style={{ background: "var(--canvas-soft)", color: "var(--ink-muted)" }}>✕</button>
-      </div>
-
-      <div className="px-4 py-3 flex flex-col gap-2.5">
-        {activeClinics.map(c => (
-          <a
-            key={c.id}
-            href={`https://wa.me/972542491388?text=${encodeURIComponent(c.waMsg)}`}
-            target="_blank" rel="noopener noreferrer"
-            className="flex items-center gap-3 rounded-2xl p-3 no-underline"
-            style={{ background: `${c.accentColor}12`, border: `1px solid ${c.accentColor}2a`, direction: lang === "he" ? "rtl" : "ltr" }}
-          >
-            <div className="w-1 self-stretch rounded-full flex-shrink-0" style={{ background: c.accentColor }} />
-            <div className="flex-1">
-              <div className="font-bold text-[14px]" style={{ color: "var(--ink)" }}>{c.flag} {lang === "he" ? c.nameHe : c.name}</div>
-              <div className="text-xs" style={{ color: "var(--ink-muted)" }}>{lang === "he" ? c.datesHe : c.dates}</div>
-            </div>
-            <span className="text-base flex-shrink-0">💬</span>
-          </a>
-        ))}
-
-        {holidays.map((h, i) => (
-          <div key={i} className="flex items-center gap-3 rounded-2xl p-3"
-            style={{
-              background: h.kind === "hebrew" ? "rgba(139,111,240,0.08)" : h.kind === "world" ? "rgba(240,168,48,0.08)" : "var(--canvas-soft)",
-              border: `1px solid ${h.kind === "hebrew" ? "rgba(139,111,240,0.2)" : h.kind === "world" ? "rgba(240,168,48,0.2)" : "var(--line)"}`,
-              direction: lang === "he" ? "rtl" : "ltr",
-            }}
-          >
-            <span className="text-[20px] flex-shrink-0">{h.emoji}</span>
-            <div>
-              <div className="font-bold text-[14px]" style={{ color: "var(--ink)" }}>{h.labelHe}</div>
-              <div className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                {h.kind === "hebrew"
-                  ? (lang === "he" ? "חג יהודי" : "Jewish holiday")
-                  : (lang === "he" ? "אירוע עולמי" : "World event")}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </motion.div>
-  );
-}
+const BG = "#1c1c1c";
+const HEAD = "#262626";
 
 const MONTHS_SEQ = [
   { year: 2026, month: 8  },
@@ -181,66 +33,222 @@ const MONTHS_SEQ = [
   { year: 2026, month: 11 },
   { year: 2027, month: 0  },
   { year: 2027, month: 1  },
+  { year: 2027, month: 2  },
+  { year: 2027, month: 3  },
+  { year: 2027, month: 4  },
+  { year: 2027, month: 5  },
+  { year: 2027, month: 6  },
+  { year: 2027, month: 7  },
+  { year: 2027, month: 8  },
 ];
 
-export function CalendarView() {
-  const { lang } = useLang();
-  const [selected, setSelected] = useState<string | null>(null);
+const eventsFor = (ds: string) => eventsByDate[ds] ?? [];
+const shortDate = (ds: string) => `${Number(ds.slice(8))}.${Number(ds.slice(5, 7))}`;
 
-  const handleDay = (info: DayInfo) => {
-    if (!info.clinicColors.length && !info.holidays.length) return;
-    setSelected(s => s === info.dateStr ? null : info.dateStr);
-  };
+/* ── Selected-day detail card ── */
+function DayDetail({ dateStr, onClose, onEvent }: { dateStr: string; onClose: () => void; onEvent: (e: CalEvent) => void }) {
+  const { lang } = useLang();
+  const he = lang === "he";
+  const events = eventsFor(dateStr);
+  const holidays = holidayMap[dateStr] ?? [];
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const MONTHS = he ? HE_MONTHS : EN_MONTHS;
+  const label = he ? `${d} ${MONTHS[m - 1]} ${y}` : `${MONTHS[m - 1]} ${d}, ${y}`;
 
   return (
-    <div className="h-full flex flex-col overflow-hidden" style={{ background: "var(--canvas)" }}>
-
-      {/* Header */}
-      <div className="px-5 pb-2 flex-shrink-0" style={{ paddingTop: "max(56px, calc(var(--sat) + 44px))", direction: "rtl" }}>
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22,1,0.36,1] }}>
-          <h1 className="font-black text-[38px] leading-tight" style={{ color: "var(--ink)", fontFamily: "var(--font-heebo)", letterSpacing: "-0.025em" }}>
-            {lang === "he" ? "לוח שנה" : "Calendar"}
-          </h1>
-          <p className="text-sm mt-0.5" style={{ color: "var(--ink-muted)" }}>
-            {lang === "he" ? "ספטמבר 2026 – פברואר 2027" : "Sep 2026 – Feb 2027"}
-          </p>
-        </motion.div>
+    <motion.div
+      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 4, scale: 0.97 }}
+      transition={{ duration: 0.22 }}
+      className="mx-4 mb-3 rounded-3xl overflow-hidden flex-shrink-0"
+      style={{ background: HEAD, boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08)", direction: he ? "rtl" : "ltr" }}
+    >
+      <div className="flex items-center justify-between px-4 py-2.5" style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
+        <span className="font-bold text-[14px]" style={{ color: "#fff" }}>{label}</span>
+        <button onClick={onClose} aria-label={he ? "סגור" : "Close"} className="w-7 h-7 rounded-full flex items-center justify-center border-0 cursor-pointer" style={{ background: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.7)" }}>
+          <X className="size-4" />
+        </button>
       </div>
-
-      {/* Legend */}
-      <div className="flex gap-4 px-5 pb-3 flex-shrink-0" style={{ direction: lang === "he" ? "rtl" : "ltr" }}>
-        {[
-          { color: "#10b870", labelHe: "טיולים",         labelEn: "Trips" },
-          { color: "#8B6FF0", labelHe: "חגים יהודיים",   labelEn: "Jewish holidays" },
-          { color: "#F0A830", labelHe: "אירועי עולם",    labelEn: "World events" },
-        ].map(({ color, labelHe, labelEn }) => (
-          <div key={color} className="flex items-center gap-1.5 text-xs" style={{ color: "var(--ink-muted)" }}>
-            <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: color }} />
-            {lang === "he" ? labelHe : labelEn}
+      <div className="px-3 py-3 flex flex-col gap-2">
+        {events.map((e) => (
+          <button
+            key={e.id}
+            onClick={() => onEvent(e)}
+            className="flex items-center gap-3 rounded-2xl p-2 border-0 cursor-pointer text-start"
+            style={{ background: `${e.color}22`, boxShadow: `inset 0 0 0 1px ${e.color}66`, color: "#fff" }}
+          >
+            <span className="w-11 h-11 rounded-full overflow-hidden flex-shrink-0" style={{ boxShadow: `0 0 0 2px ${e.color}` }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={e.image} alt="" className="w-full h-full object-cover" />
+            </span>
+            <span className="flex-1 min-w-0">
+              <span className="block font-bold text-[13.5px] truncate">{e.flag} {he ? e.nameHe : e.name}</span>
+              <span className="block text-[11.5px]" style={{ color: "rgba(255,255,255,0.6)" }}>{shortDate(e.start)} – {shortDate(e.end)}</span>
+            </span>
+            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full flex-shrink-0" style={{ background: e.color, color: "#fff" }}>
+              {he ? "פרטים" : "Details"}
+            </span>
+          </button>
+        ))}
+        {holidays.map((h, i) => (
+          <div key={i} className="flex items-center gap-3 rounded-2xl px-3 py-2" style={{ background: "rgba(255,255,255,0.05)" }}>
+            <span className="text-[20px] flex-shrink-0">{h.emoji}</span>
+            <div className="flex-1">
+              <div className="font-bold text-[13.5px]" style={{ color: "#fff" }}>{he ? h.labelHe : h.label}</div>
+              <div className="text-[11.5px]" style={{ color: "rgba(255,255,255,0.55)" }}>
+                {h.kind === "hebrew" ? (he ? "חג יהודי" : "Jewish holiday") : (he ? "אירוע עולמי" : "World event")}
+              </div>
+            </div>
+            <span className="w-2 h-2 rounded-full" style={{ background: HOLIDAY_COLOR[h.kind as "hebrew" | "world"] }} />
           </div>
         ))}
       </div>
+    </motion.div>
+  );
+}
 
-      {/* ── DayDetail lives OUTSIDE the scroll container so it stays visible ── */}
-      <AnimatePresence mode="wait">
-        {selected && (
-          <DayDetail key={selected} dateStr={selected} onClose={() => setSelected(null)} lang={lang} />
-        )}
-      </AnimatePresence>
+export function CalendarView() {
+  const { lang } = useLang();
+  const he = lang === "he";
+  const [selected, setSelected] = useState<string | null>(null);
+  const [openClinic, setOpenClinic] = useState<Clinic | null>(null);
+  const openDest = openClinic ? destinationOf(openClinic.id) : undefined;
+  const today = useToday();
+  const root = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<LenisRef>(null);
+
+  // One loop: GSAP's ticker drives Lenis. Touch keeps its native scroll, so
+  // on a phone this changes nothing; a mouse wheel gets the glide.
+  useEffect(() => {
+    const update = (time: number) => lenisRef.current?.lenis?.raf(time * 1000);
+    gsap.ticker.add(update);
+    gsap.ticker.lagSmoothing(0);
+    return () => { gsap.ticker.remove(update); gsap.ticker.lagSmoothing(500, 33); };
+  }, []);
+
+  // Open on this month, and let each later month rise in as it scrolls up.
+  useGSAP(() => {
+    const scroller = lenisRef.current?.wrapper;
+    if (!scroller || !today) return;
+    const now = scroller.querySelector<HTMLElement>(`[data-month="${today.slice(0, 7)}"]`);
+    if (now) scroller.scrollBy({ top: now.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 8, behavior: "instant" });
+
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.utils.toArray<HTMLElement>(".cal-month").forEach((el) => {
+        gsap.from(el, {
+          autoAlpha: 0, y: 28, duration: 0.7, ease: "power3.out",
+          scrollTrigger: { trigger: el, scroller, start: "top 96%", once: true },
+        });
+      });
+    });
+  }, { dependencies: [today], scope: root });
+
+  const handleDay = (info: DayInfo) => setSelected((s) => (s === info.dateStr ? null : info.dateStr));
+  const openEvent = (e: CalEvent) => setOpenClinic(CLINICS.find((c) => c.id === e.clinicId) ?? null);
+
+  return (
+    <div ref={root} className="h-full flex flex-col overflow-hidden" style={{ background: BG, color: "#fff" }}>
+
+      {/* Header */}
+      <div className="flex-shrink-0" style={{ background: HEAD, borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+        <div className="px-5 pb-3" style={{ paddingTop: "max(56px, calc(var(--sat) + 44px))", direction: he ? "rtl" : "ltr" }}>
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+            <h1 className="font-black text-[34px] leading-[1.02] tracking-[-0.04em]">
+              {he ? "לוח אירועים" : "Events Calendar"}
+            </h1>
+            <p className="tnum text-sm font-medium mt-1" style={{ color: "rgba(255,255,255,0.55)" }}>
+              {he ? "ספטמבר 2026 – ספטמבר 2027" : "Sep 2026 – Sep 2027"}
+            </p>
+          </motion.div>
+        </div>
+
+        {/* Every trip, with its own colour and photo */}
+        <div data-tour="cal-trips" className="scroll-x pb-3" style={{ direction: he ? "rtl" : "ltr" }}>
+          <div className="flex gap-3 px-5" style={{ width: "max-content" }}>
+            {EVENTS.map((e, i) => (
+              <motion.button
+                key={e.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 + i * 0.04 }}
+                whileTap={{ scale: 0.92 }}
+                onClick={() => openEvent(e)}
+                className="flex flex-col items-center gap-1.5 border-0 cursor-pointer p-0"
+                style={{ background: "transparent", color: "#fff", width: 62 }}
+              >
+                <span className="relative w-14 h-14 rounded-full overflow-hidden" style={{ boxShadow: `0 0 0 2.5px ${e.color}, 0 0 0 4.5px ${HEAD}, 0 0 0 5.5px ${e.color}55` }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={e.image} alt="" className="w-full h-full object-cover" />
+                  <span className="absolute bottom-0 inset-x-0 text-center text-[13px] leading-none pb-1">{e.flag}</span>
+                </span>
+                <span className="tnum text-[10.5px] font-bold leading-tight text-center">{shortDate(e.start)}</span>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+
+        {/* Legend */}
+        <div className="flex gap-4 px-5 pb-3" style={{ direction: he ? "rtl" : "ltr" }}>
+          {[
+            { color: "linear-gradient(90deg,#0e7fa8,#10b870,#e06010,#c030c0)", labelHe: "טיול (צבע לכל טיול)", labelEn: "Trip (own colour)" },
+            { color: HOLIDAY_COLOR.hebrew, labelHe: "חגים", labelEn: "Jewish holidays" },
+            { color: HOLIDAY_COLOR.world,  labelHe: "אירועי עולם", labelEn: "World events" },
+          ].map(({ color, labelHe, labelEn }) => (
+            <div key={labelEn} className="flex items-center gap-1.5 text-[11px]" style={{ color: "rgba(255,255,255,0.6)" }}>
+              <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: color }} />
+              {he ? labelHe : labelEn}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Day detail sits outside the scroller so it stays in view */}
+      <div className="flex-shrink-0 pt-3">
+          <AnimatePresence mode="wait">
+            {selected && (
+              <DayDetail key={selected} dateStr={selected} onClose={() => setSelected(null)} onEvent={openEvent} />
+            )}
+          </AnimatePresence>
+      </div>
 
       {/* Scrollable months */}
-      <div className="scroll-y flex-1 px-4" style={{ paddingBottom: "var(--nav-pad)" }}>
-        {MONTHS_SEQ.map(({ year, month }, i) => (
-          <motion.div
-            key={`${year}-${month}`}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: i * 0.06 }}
-          >
-            <MonthGrid year={year} month={month} selected={selected} onDay={handleDay} lang={lang} />
-          </motion.div>
-        ))}
-      </div>
+      <ReactLenis
+        ref={lenisRef}
+        options={{ autoRaf: false }}
+        data-tour="cal-months"
+        className="scroll-y flex-1 min-h-0 pt-2"
+        style={{ paddingBottom: "var(--nav-pad)" }}
+      >
+        <SyncScrollTrigger />
+        <div className="px-3" style={{ direction: he ? "rtl" : "ltr" }}>
+          {MONTHS_SEQ.map(({ year, month }) => (
+            <div key={`${year}-${month}`} className="cal-month" data-month={`${year}-${String(month + 1).padStart(2, "0")}`}>
+              <EventMonth
+                year={year}
+                month={month}
+                lang={lang}
+                eventsFor={eventsFor}
+                selected={selected}
+                onDay={handleDay}
+                today={today}
+              />
+            </div>
+          ))}
+        </div>
+      </ReactLenis>
+
+      <AnimatePresence>
+        {openClinic && openDest && (
+          <DestinationSheet
+            key={openClinic.id}
+            destination={openDest}
+            initialClinicId={openClinic.id}
+            onClose={() => setOpenClinic(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

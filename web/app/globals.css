@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 :root {
   /* ── Palette ── */
@@ -16,6 +17,14 @@
 
   --coral:        #cc785c;
   --coral-hover:  #a9583e;
+
+  /* ── Night surfaces: the same darks the sheets and calendar use ── */
+  --night:        #141414;
+  --night-2:      #1f1f1f;
+  --night-3:      #2a2a2a;
+  --night-line:   rgba(255,255,255,0.09);
+  --on-night:     #ffffff;
+  --on-night-2:   rgba(255,255,255,0.62);
 
   /* status */
   --open-bg:  #e6f4ee;  --open-fg:  #1a7a45;
@@ -37,11 +46,21 @@
 }
 
 @theme inline {
-  --font-heebo: var(--font-heebo);
+  /* Surf Life Book's type stack: Figtree, then Heebo for Hebrew. */
+  --font-sans: var(--font-figtree), var(--font-heebo), ui-sans-serif, system-ui, sans-serif;
+
+  /* shadcn-style tokens, mapped onto this palette */
+  --color-background:       var(--canvas);
+  --color-foreground:       var(--ink);
+  --color-muted:            var(--canvas-soft);
+  --color-muted-foreground: var(--ink-muted);
+  --color-ring:             var(--ink-faint);
 }
 
-/* ── Reset ── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* ── Reset ── (layered, so Tailwind's spacing utilities still win) */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+}
 
 html {
   -webkit-font-smoothing: antialiased;
@@ -54,7 +73,7 @@ html {
 body {
   background: var(--canvas);
   color: var(--ink);
-  font-family: var(--font-heebo), "Heebo", system-ui, sans-serif;
+  font-family: var(--font-figtree), var(--font-heebo), ui-sans-serif, system-ui, sans-serif;
   min-height: 100%;
   /* block pull-to-refresh */
   overscroll-behavior: none;
@@ -85,3 +104,37 @@ body {
 /* ── Utilities ── */
 .safe-top    { padding-top:    var(--sat); }
 .safe-bottom { padding-bottom: var(--sab); }
+
+/* ── Type voice (from the Surf Life Book design system) ── */
+/* Small caps-style label: black weight, tracked, quiet. */
+.label {
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+/* Numbers never jitter as they change. */
+.tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  /* One pass, not a loop: an infinite animation cut to .01ms would flicker. */
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* ── Home: name, two doors and the way to ask, all on the first screen ── */
+.home-title { font-size: clamp(42px, 12.5vw, 64px); --home-stroke: 2.5px; }
+.home-doors { display: grid; gap: 10px; grid-auto-rows: clamp(128px, 20.5vh, 210px); }
+@media (min-width: 768px) {
+  .home-doors { gap: 20px; grid-template-columns: 1fr 1fr; grid-auto-rows: clamp(200px, 41vh, 420px); }
+}
+@media (max-height: 700px) {
+  .home-title { font-size: clamp(36px, 10.5vw, 52px); --home-stroke: 2px; }
+}
+@media (max-height: 600px) and (max-width: 767px) {
+  .home-doors { grid-auto-rows: 112px; }
+}

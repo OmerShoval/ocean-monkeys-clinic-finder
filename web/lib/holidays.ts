@@ -39,20 +39,26 @@ export const HOLIDAYS: Holiday[] = [
   { date: "2027-06-21", label: "Summer Solstice", labelHe: "היפוך קיץ", kind: "world", emoji: "☀️" },
 
   // ── Ocean Monkeys clinic dates ──
-  { date: "2026-09-01", label: "Mentawai — start", labelHe: "מנטאוואי מתחיל", kind: "clinic", emoji: "🌊" },
-  { date: "2026-09-12", label: "Mentawai — end", labelHe: "מנטאוואי מסתיים", kind: "clinic", emoji: "🌊" },
+  { date: "2027-08-31", label: "Mentawai — start", labelHe: "מנטאוואי מתחיל", kind: "clinic", emoji: "🌊" },
+  { date: "2027-09-11", label: "Mentawai — end", labelHe: "מנטאוואי מסתיים", kind: "clinic", emoji: "🌊" },
   { date: "2026-10-03", label: "Philippines W1 — start", labelHe: "פיליפינים חלון 1 מתחיל", kind: "clinic", emoji: "🏄" },
   { date: "2026-10-13", label: "Philippines W1 — end", labelHe: "פיליפינים חלון 1 מסתיים", kind: "clinic", emoji: "🏄" },
   { date: "2026-10-17", label: "Philippines W2 — start", labelHe: "פיליפינים חלון 2 מתחיל", kind: "clinic", emoji: "🏄" },
   { date: "2026-10-27", label: "Philippines W2 — end", labelHe: "פיליפינים חלון 2 מסתיים", kind: "clinic", emoji: "🏄" },
   { date: "2026-11-13", label: "El Salvador — start", labelHe: "אל סלבדור מתחיל", kind: "clinic", emoji: "🌊" },
   { date: "2026-11-23", label: "El Salvador — end", labelHe: "אל סלבדור מסתיים", kind: "clinic", emoji: "🌊" },
-  { date: "2027-01-05", label: "Mexico — start", labelHe: "מקסיקו מתחיל", kind: "clinic", emoji: "🏄" },
-  { date: "2027-01-15", label: "Mexico — end", labelHe: "מקסיקו מסתיים", kind: "clinic", emoji: "🏄" },
+  { date: "2026-11-28", label: "Mexico W1 — start", labelHe: "מקסיקו חלון 1 מתחיל", kind: "clinic", emoji: "🏄" },
+  { date: "2026-12-15", label: "Mexico W1 — end", labelHe: "מקסיקו חלון 1 מסתיים", kind: "clinic", emoji: "🏄" },
+  { date: "2026-12-15", label: "Mexico W2 — start", labelHe: "מקסיקו חלון 2 מתחיל", kind: "clinic", emoji: "🏄" },
+  { date: "2026-12-26", label: "Mexico W2 — end", labelHe: "מקסיקו חלון 2 מסתיים", kind: "clinic", emoji: "🏄" },
   { date: "2027-01-14", label: "Sri Lanka W1 — start", labelHe: "סרי לנקה חלון 1 מתחיל", kind: "clinic", emoji: "🌊" },
   { date: "2027-01-23", label: "Sri Lanka W1 — end", labelHe: "סרי לנקה חלון 1 מסתיים", kind: "clinic", emoji: "🌊" },
   { date: "2027-01-30", label: "Sri Lanka W2 — start", labelHe: "סרי לנקה חלון 2 מתחיל", kind: "clinic", emoji: "🌊" },
   { date: "2027-02-08", label: "Sri Lanka W2 — end", labelHe: "סרי לנקה חלון 2 מסתיים", kind: "clinic", emoji: "🌊" },
+  { date: "2027-05-21", label: "Nicaragua — start", labelHe: "ניקרגואה מתחיל", kind: "clinic", emoji: "🌊" },
+  { date: "2027-05-31", label: "Nicaragua — end", labelHe: "ניקרגואה מסתיים", kind: "clinic", emoji: "🌊" },
+  { date: "2027-06-17", label: "Angola — start", labelHe: "אנגולה מתחיל", kind: "clinic", emoji: "🌊" },
+  { date: "2027-06-26", label: "Angola — end", labelHe: "אנגולה מסתיים", kind: "clinic", emoji: "🌊" },
 ];
 
 export function holidaysForDate(date: string): Holiday[] {
@@ -72,11 +78,14 @@ export function clinicDateRange(start: string, end: string): string[] {
 }
 
 export const CLINIC_RANGES = [
-  { id: "mentawai", start: "2026-09-01", end: "2026-09-12", color: "#0e7fa8" },
   { id: "phil1",    start: "2026-10-03", end: "2026-10-13", color: "#10b870" },
   { id: "phil2",    start: "2026-10-17", end: "2026-10-27", color: "#2060c8" },
   { id: "elsalvador", start: "2026-11-13", end: "2026-11-23", color: "#e06010" },
-  { id: "mexico",   start: "2027-01-05", end: "2027-01-15", color: "#c030c0" },
+  { id: "mexico",   start: "2026-11-28", end: "2026-12-15", color: "#c030c0" },
+  { id: "mexico2",  start: "2026-12-15", end: "2026-12-26", color: "#e0407a" },
   { id: "srilanka1", start: "2027-01-14", end: "2027-01-23", color: "#e07820" },
   { id: "srilanka2", start: "2027-01-30", end: "2027-02-08", color: "#4060d8" },
+  { id: "nicaragua", start: "2027-05-21", end: "2027-05-31", color: "#14a5a0" },
+  { id: "angola",    start: "2027-06-17", end: "2027-06-26", color: "#b9783c" },
+  { id: "mentawai", start: "2027-08-31", end: "2027-09-11", color: "#0e7fa8" },
 ];
