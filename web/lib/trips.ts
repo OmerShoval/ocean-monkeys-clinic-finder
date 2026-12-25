@@ -11,6 +11,8 @@ export interface TripFacts {
   /** For trips sold by Ocean Monkeys: their page and their sign-up form. */
   page?: string;
   book?: string;
+  /** Omer's own clinic: `book` is its page on this site, and `usd` is the lowest price on it. */
+  own?: boolean;
 }
 
 const OM = "https://www.ocean-monkeys.com";
@@ -46,6 +48,20 @@ const SRI_LANKA = {
  * (lib/partner.ts), so what is written here is only the fallback.
  */
 export const TRIP_FACTS: Record<string, TripFacts> = {
+  // A full group of six in shared rooms. The page has every price.
+  mexico2027: {
+    usd: 4150,
+    own: true,
+    page: "/saladita",
+    book: "/saladita",
+    included: [
+      { he: "ליווי שלי, וניתוח וידאו אישי כל יום", en: "My coaching, and personal video analysis every day" },
+      { he: "10 סשני בוקר ו־5 סשני ערב, עם צילום", en: "10 morning and 5 evening sessions, filmed" },
+      { he: "10 לילות בווילה, ארוחות בוקר וערב", en: "10 nights in a villa, breakfast and dinner" },
+      { he: "גלשן, הסעות משדה התעופה ו־2 יציאות בסירה", en: "Board, airport transfers and 2 boat trips" },
+    ],
+    notIncluded: [FLIGHT, INSURANCE, { he: "ארוחות צהריים", en: "Lunches" }],
+  },
   srilanka1: { ...SRI_LANKA, page: `${OM}/sri-lanka-jan-14-2027`, book: `${OM}/sign-up/14.01.2027` },
   srilanka2: { ...SRI_LANKA, page: `${OM}/sri-lanka-jan-30-2027`, book: `${OM}/sign-up/29.1.2027` },
   nicaragua: {
