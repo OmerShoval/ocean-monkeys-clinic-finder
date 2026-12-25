@@ -19,8 +19,8 @@ const heebo = Heebo({
 });
 
 export const metadata: Metadata = {
-  title: "Ocean Monkeys — בחר את הטיול שלך",
-  description: "מצא את הקליניקת גלישה המושלמת עם עומר שובל",
+  title: "עומר שובל, מאמן גלישה | ליווי מרחוק וסדנאות",
+  description: "עומר שובל, מאמן גלישה. ליווי גלישה מרחוק עם ניתוח אישי כל שבוע, וסדנאות גלישה מסביב לעולם.",
 };
 
 export const viewport: Viewport = {

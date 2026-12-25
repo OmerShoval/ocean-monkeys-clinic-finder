@@ -1,15 +1,16 @@
 "use client";
 
 import { motion } from "motion/react";
-import { CalendarDays, Globe, Map as MapIcon } from "lucide-react";
+import { CalendarDays, Globe, House, Map as MapIcon } from "lucide-react";
 import { useLang } from "@/lib/lang-context";
 
-export type ViewId = "stage" | "destinations" | "calendar";
+export type ViewId = "home" | "stage" | "destinations" | "calendar";
 
 interface NavItem { id: ViewId; icon: typeof Globe; labelHe: string; labelEn: string }
 
 const NAV: NavItem[] = [
-  { id: "stage",        icon: Globe,        labelHe: "בית",     labelEn: "Home"     },
+  { id: "home",         icon: House,        labelHe: "בית",     labelEn: "Home"     },
+  { id: "stage",        icon: Globe,        labelHe: "גלובוס",  labelEn: "Globe"    },
   { id: "destinations", icon: MapIcon,      labelHe: "יעדים",   labelEn: "Spots"    },
   { id: "calendar",     icon: CalendarDays, labelHe: "לוח שנה", labelEn: "Calendar" },
 ];
@@ -55,7 +56,7 @@ export function BottomNav({
               whileTap={{ scale: 0.94 }}
               onClick={() => onChange(item.id)}
               aria-current={on ? "page" : undefined}
-              className="relative flex items-center gap-1.5 rounded-full h-11 px-3.5 cursor-pointer border-0 outline-none select-none bg-transparent focus-visible:ring-2 focus-visible:ring-[var(--ink-faint)]"
+              className="relative flex items-center gap-1.5 rounded-full h-11 px-2.5 max-[359px]:px-1.5 sm:px-3.5 cursor-pointer border-0 outline-none select-none bg-transparent focus-visible:ring-2 focus-visible:ring-[var(--ink-faint)]"
               style={{ color: on ? "var(--canvas)" : "var(--ink-muted)", transition: "color 0.2s ease" }}
             >
               {on && (

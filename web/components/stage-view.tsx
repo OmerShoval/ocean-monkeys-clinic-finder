@@ -14,7 +14,7 @@ import StarBorder from "@/components/reactbits/StarBorder";
 const H1_SIZE = "clamp(44px, 13vw, 68px)";
 
 /**
- * Home: the globe. Which destination it faces and whether a sheet is open are
+ * The clinics' first screen: the globe. Which destination it faces and whether a sheet is open are
  * owned by the page, so the tour and the recommendation can drive them too.
  */
 export function StageView({

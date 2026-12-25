@@ -4,16 +4,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CircleHelp } from "lucide-react";
 import { BottomNav, type ViewId } from "@/components/bottom-nav";
+import { HomeView }       from "@/components/home-view";
 import { StageView }      from "@/components/stage-view";
 import { CategoriesView } from "@/components/categories-view";
 import { CalendarView }   from "@/components/calendar-view";
 import { DestinationSheet } from "@/components/destination-sheet";
 import { Onboarding, type OnboardingMode } from "@/components/onboarding/onboarding";
 import { DESTINATIONS } from "@/lib/clinics";
+import { VIEW_HASH, openView, useView } from "@/lib/view-route";
 import { LangProvider, useLang } from "@/lib/lang-context";
 
-const ORDER: ViewId[] = ["stage", "destinations", "calendar"];
-/** Set once a visitor has met the welcome screen, so it greets them only once. */
+const ORDER: ViewId[] = ["home", "stage", "destinations", "calendar"];
+/** Set once a visitor has met the clinics' welcome screen, so it greets them only once. */
 const SEEN_KEY = "om:onboarded";
 
 const roundBtn: React.CSSProperties = {
@@ -26,8 +28,8 @@ const roundBtn: React.CSSProperties = {
   color:                "var(--ink)",
 };
 
-/** Language switch and the "show me around again" button, top corner. */
-function TopControls({ onHelp }: { onHelp: () => void }) {
+/** Language switch and, in the clinics, the "show me around again" button. */
+function TopControls({ onHelp }: { onHelp?: () => void }) {
   const { lang, setLang } = useLang();
   const he = lang === "he";
   return (
@@ -44,36 +46,39 @@ function TopControls({ onHelp }: { onHelp: () => void }) {
       >
         {he ? "EN" : "עב"}
       </button>
-      <button
-        onClick={onHelp}
-        aria-label={he ? "סיור והמלצה" : "Tour and recommendation"}
-        className="flex items-center justify-center rounded-full border-0 cursor-pointer select-none"
-        style={roundBtn}
-      >
-        <CircleHelp className="size-[19px]" strokeWidth={2.2} />
-      </button>
+      {onHelp && (
+        <button
+          onClick={onHelp}
+          aria-label={he ? "סיור והמלצה" : "Tour and recommendation"}
+          className="flex items-center justify-center rounded-full border-0 cursor-pointer select-none"
+          style={roundBtn}
+        >
+          <CircleHelp className="size-[19px]" strokeWidth={2.2} />
+        </button>
+      )}
     </div>
   );
 }
 
 function AppShell() {
-  const [view, setView] = useState<ViewId>("stage");
-  const [prev, setPrev] = useState<ViewId>("stage");
+  const view = useView();
   /** Destination the globe is turned to. */
   const [focusId, setFocusId] = useState<string | null>(null);
   /** Destination whose sheet is open over the globe. */
   const [openId, setOpenId] = useState<string | null>(null);
+  /** The screen on show and the one before it: which way the next one slides in. */
+  const [trail, setTrail] = useState<{ view: ViewId; prev: ViewId }>({ view, prev: view });
+  if (trail.view !== view) {
+    setTrail({ view, prev: trail.view });
+    // The globe lets go of its destination when you leave it.
+    if (view !== "stage") { setFocusId(null); setOpenId(null); }
+  }
   const [mode, setMode] = useState<OnboardingMode>("none");
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearTimer = () => { if (openTimer.current) clearTimeout(openTimer.current); };
 
-  const go = (next: ViewId) => {
-    setPrev(view);
-    setView(next);
-    // The globe lets go of its destination when you leave it.
-    if (next !== "stage") { clearTimer(); setFocusId(null); setOpenId(null); }
-  };
+  const go = openView;
 
   /** Turn the globe to a destination, then open its sheet once it has landed. */
   const reveal = useCallback((id: string, delay = 700) => {
@@ -92,15 +97,20 @@ function AppShell() {
     setOpenId(id);
   }, []);
 
-  // First visit: let the globe arrive, then greet. `?welcome` always greets.
+  // A destination still waiting to open must not open over another screen.
+  useEffect(() => { if (view !== "stage") clearTimer(); }, [view]);
+  useEffect(() => clearTimer, []);
+
+  // First time at the globe: let it arrive, then greet. `?welcome` always greets.
   useEffect(() => {
+    if (view !== "stage") return;
     const forced = new URLSearchParams(window.location.search).has("welcome");
     let seen = false;
     try { seen = !!window.localStorage.getItem(SEEN_KEY); } catch { /* private mode */ }
     if (seen && !forced) return;
     const t = setTimeout(() => setMode("welcome"), 900);
-    return () => { clearTimeout(t); clearTimer(); };
-  }, []);
+    return () => clearTimeout(t);
+  }, [view]);
 
   const changeMode = useCallback((next: OnboardingMode) => {
     if (next !== "welcome") {
@@ -109,12 +119,12 @@ function AppShell() {
     setMode(next);
   }, []);
 
-  const dir = ORDER.indexOf(view) >= ORDER.indexOf(prev) ? 1 : -1;
+  const dir = ORDER.indexOf(view) >= ORDER.indexOf(trail.prev) ? 1 : -1;
   const open = DESTINATIONS.find((d) => d.id === openId);
 
   return (
     <div className="fixed inset-0 overflow-hidden" style={{ background: "var(--canvas)" }}>
-      <TopControls onHelp={() => changeMode("welcome")} />
+      <TopControls onHelp={view === "home" ? undefined : () => changeMode("welcome")} />
 
       <AnimatePresence mode="wait" custom={dir}>
         <motion.div
@@ -126,6 +136,7 @@ function AppShell() {
           transition={{ duration: 0.26, ease: [0.32, 0, 0.24, 1] }}
           className="absolute inset-0"
         >
+          {view === "home" && <HomeView clinicsHref={VIEW_HASH.stage} />}
           {view === "stage" && (
             <StageView
               focusId={focusId}
@@ -141,7 +152,7 @@ function AppShell() {
         </motion.div>
       </AnimatePresence>
 
-      <BottomNav active={view} onChange={go} />
+      {view !== "home" && <BottomNav active={view} onChange={go} />}
 
       {/* The globe's destination sheet lives here so the tour and the
           recommendation can open it too. */}

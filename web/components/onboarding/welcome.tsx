@@ -12,9 +12,9 @@ gsap.registerPlugin(useGSAP);
 
 const COPY = {
   he: {
-    label: "Ocean Monkeys · עומר שובל",
+    label: "עומר שובל · סדנאות גלישה",
     title: "בואו נמצא את הגל שלכם",
-    sub: "קליניקות גלישה מסביב לעולם. איך תרצו להתחיל?",
+    sub: "סדנאות גלישה מסביב לעולם. איך תרצו להתחיל?",
     tourTitle: "תראו לי את האתר",
     tourBody: "סיור של דקה: איפה לוחצים, ומה כל כפתור עושה.",
     quizTitle: "תמליצו לי על יעד",
@@ -24,7 +24,7 @@ const COPY = {
     lang: "EN",
   },
   en: {
-    label: "Ocean Monkeys · Omer Shoval",
+    label: "Omer Shoval · Surf clinics",
     title: "Let's find your wave",
     sub: "Surf clinics around the world. How would you like to start?",
     tourTitle: "Show me around",
@@ -37,7 +37,7 @@ const COPY = {
   },
 } as const;
 
-/** First screen a new visitor meets: two ways in, or straight to the site. */
+/** First thing a new visitor meets in the clinics: two ways in, or straight to the site. */
 export function Welcome({
   onTour, onQuiz, onSkip,
 }: { onTour: () => void; onQuiz: () => void; onSkip: () => void }) {
