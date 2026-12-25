@@ -18,6 +18,14 @@ const ORDER: ViewId[] = ["home", "stage", "destinations", "calendar"];
 /** Set once a visitor has met the clinics' welcome screen, so it greets them only once. */
 const SEEN_KEY = "om:onboarded";
 
+/** Between home and the globe the circle stays put, so those two only fade. */
+type Move = { dir: number; fade: boolean };
+const SLIDE = {
+  enter: ({ dir, fade }: Move) => ({ opacity: 0, x: fade ? 0 : dir * 36 }),
+  rest:  { opacity: 1, x: 0 },
+  leave: ({ dir, fade }: Move) => ({ opacity: 0, x: fade ? 0 : dir * -36 }),
+};
+
 const roundBtn: React.CSSProperties = {
   width:                44,
   height:               44,
@@ -120,19 +128,21 @@ function AppShell() {
   }, []);
 
   const dir = ORDER.indexOf(view) >= ORDER.indexOf(trail.prev) ? 1 : -1;
+  const move: Move = { dir, fade: [view, trail.prev].every((v) => v === "home" || v === "stage") };
   const open = DESTINATIONS.find((d) => d.id === openId);
 
   return (
     <div className="fixed inset-0 overflow-hidden" style={{ background: "var(--canvas)" }}>
       <TopControls onHelp={view === "home" ? undefined : () => changeMode("welcome")} />
 
-      <AnimatePresence mode="wait" custom={dir}>
+      <AnimatePresence mode="wait" custom={move}>
         <motion.div
           key={view}
-          custom={dir}
-          initial={{ opacity: 0, x: dir * 36 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: dir * -36 }}
+          custom={move}
+          variants={SLIDE}
+          initial="enter"
+          animate="rest"
+          exit="leave"
           transition={{ duration: 0.26, ease: [0.32, 0, 0.24, 1] }}
           className="absolute inset-0"
         >
@@ -152,7 +162,7 @@ function AppShell() {
         </motion.div>
       </AnimatePresence>
 
-      {view !== "home" && <BottomNav active={view} onChange={go} />}
+      <BottomNav active={view} onChange={go} />
 
       {/* The globe's destination sheet lives here so the tour and the
           recommendation can open it too. */}
