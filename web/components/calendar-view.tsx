@@ -36,6 +36,10 @@ const MONTHS_SEQ = [
   { year: 2027, month: 2  },
   { year: 2027, month: 3  },
   { year: 2027, month: 4  },
+  { year: 2027, month: 5  },
+  { year: 2027, month: 6  },
+  { year: 2027, month: 7  },
+  { year: 2027, month: 8  },
 ];
 
 const eventsFor = (ds: string) => eventsByDate[ds] ?? [];
@@ -155,7 +159,7 @@ export function CalendarView() {
               {he ? "לוח אירועים" : "Events Calendar"}
             </h1>
             <p className="tnum text-sm font-medium mt-1" style={{ color: "rgba(255,255,255,0.55)" }}>
-              {he ? "ספטמבר 2026 – מאי 2027" : "Sep 2026 – May 2027"}
+              {he ? "ספטמבר 2026 – ספטמבר 2027" : "Sep 2026 – Sep 2027"}
             </p>
           </motion.div>
         </div>

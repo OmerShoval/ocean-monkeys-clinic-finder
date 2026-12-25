@@ -4,11 +4,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { DESTINATIONS, closestDate, closestFirst, wa } from "@/lib/clinics";
+import { fromUsdOf, usd } from "@/lib/trips";
 import { useToday } from "@/lib/today";
 import { useLang } from "@/lib/lang-context";
 import { useIntro } from "@/lib/intro";
 import { REMOTE_COACHING_URL } from "@/lib/links";
-import { HomeAnswers, WhatsAppButton } from "@/components/home-answers";
+import { AskButton, HomeAnswers, bookButton } from "@/components/home-answers";
 import { Opening } from "@/components/opening";
 import SplitText from "@/components/reactbits/SplitText";
 
@@ -16,29 +17,31 @@ const COPY = {
   he: {
     name: "עומר שובל",
     role: "מאמן גלישה",
-    offer: "גולשים טוב יותר, מהבית או בטיול גלישה",
+    offer: "לגולשים עצמאיים שרוצים באמת להשתפר",
     remoteTitle: "ליווי גלישה מרחוק",
     remoteWhat: "ניתוח וידאו אישי כל שבוע",
     remotePrice: "מ־₪99 לחודש",
     clinicsTitle: "סדנאות וטיולי גלישה",
-    clinicsWhat: "עשרה ימים איתי במים",
+    clinicsWhat: "סדנה עם לימוד כל יום, לא ריטריט",
     from: "מ־",
     next: "הקרוב",
-    ask: "שאלה? כתבו לי בוואטסאפ",
+    book: "להזמנת מקום בטיול",
+    ask: "שאלה",
     askMsg: "היי עומר, הגעתי מהאתר ויש לי שאלה 🌊",
   },
   en: {
     name: "Omer Shoval",
     role: "Surf Coach",
-    offer: "Surf better, from home or on a surf trip",
+    offer: "For independent surfers who really want to improve",
     remoteTitle: "Remote surf coaching",
     remoteWhat: "Personal video analysis every week",
     remotePrice: "From ₪99 a month",
     clinicsTitle: "Surf clinics and trips",
-    clinicsWhat: "Ten days with me in the water",
+    clinicsWhat: "Learning every day, not just a retreat",
     from: "From ",
     next: "Next",
-    ask: "Question? Message me on WhatsApp",
+    book: "Book a trip",
+    ask: "Ask me",
     askMsg: "Hi Omer, I came from your website and have a question 🌊",
   },
 } as const;
@@ -56,7 +59,7 @@ export function HomeView({
 }: {
   clinicsHref: string;
   allTripsHref: string;
-  onTrip: (destinationId: string) => void;
+  onTrip: (destinationId: string, clinicId: string) => void;
   onRecommend: () => void;
 }) {
   const { lang } = useLang();
@@ -69,13 +72,14 @@ export function HomeView({
   const [wait] = useState(phase === "done" ? 0 : 0.3);
   const today = useToday();
   const next = useMemo(() => [...DESTINATIONS].sort(closestFirst(today))[0], [today]);
-  const clinicsPrice = `${t.from}$${Math.min(...DESTINATIONS.map((d) => d.fromUsd ?? Infinity)).toLocaleString("en-US")}`;
+  const clinicsPrice = `${t.from}${usd(Math.min(...DESTINATIONS.map((d) => fromUsdOf(d) ?? Infinity)))}`;
 
   const rise = (delay: number) => ({
     initial: { opacity: 0, y: 24 },
     animate: here ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 },
     transition: { duration: 0.6, delay: delay + wait, ease: EASE },
   });
+  const toTrips = () => document.getElementById("trips")?.scrollIntoView({ block: "start", behavior: "smooth" });
   /** The opening moves these; without it they are simply there. */
   const logo = { opacity: here ? 1 : 0 };
 
@@ -130,8 +134,9 @@ export function HomeView({
         </motion.div>
       </div>
 
-      <motion.div {...rise(0.3)} className="w-full max-w-[1080px] mx-auto px-4 mt-3 flex justify-center">
-        <WhatsAppButton href={wa(t.askMsg)}>{t.ask}</WhatsAppButton>
+      <motion.div {...rise(0.3)} className="w-full max-w-[1080px] mx-auto px-4 mt-3 flex justify-center gap-2.5">
+        <button onClick={toTrips} className={`${bookButton} flex-1 max-w-[320px] h-12 text-[16px]`}>{t.book}</button>
+        <AskButton href={wa(t.askMsg)}>{t.ask}</AskButton>
       </motion.div>
 
       <div className="flex items-center justify-center gap-6 h-8 mt-3.5" style={{ direction: "ltr" }}>

@@ -43,27 +43,27 @@ export interface Clinic {
 export const CLINICS: Clinic[] = [
   {
     id: "mentawai",
-    name: "Mentawai Boat Charter",
-    nameHe: "מנטאוואי — טיול סירה",
+    name: "Mentawai Islands",
+    nameHe: "איי מנטאוואי",
     loc: "Mentawai Islands, Indonesia",
     locHe: "איי מנטאוואי, אינדונזיה",
     flag: "🇮🇩",
-    dates: "Sep 1–12, 2026",
-    datesHe: "1–12 ספטמבר 2026",
-    start: "2026-09-01",
-    end: "2026-09-12",
+    dates: "Aug 31 – Sep 11, 2027",
+    datesHe: "31 באוגוסט – 11 בספטמבר 2027",
+    start: "2027-08-31",
+    end: "2027-09-11",
     season: ["sep"],
     levels: ["intermediate", "advanced"],
     waves: ["reef"],
     boards: ["shortboard", "any"],
-    desc: "World-class reef passes from a live-aboard boat — Lance's Right, HTs, Rifles. Late-season magic with the lowest crowds of the year.",
-    descHe: "גלים מהטובים בעולם מסירה — Lance's Right, HTs, Rifles. קסם של סוף עונה עם הכי פחות גולשים בשנה.",
-    tags: ["Boat trip", "Reef passes", "Low crowds", "No wetsuit"],
-    tagsHe: ["טיול סירה", "ריפים", "מינימום עומס", "ללא חליפה"],
-    status: "full",
+    desc: "Some of the best reef waves in the world, reached by boat every day from the resort.",
+    descHe: "גלי ריף מהטובים בעולם, יוצאים אליהם כל יום בסירה מהריזורט.",
+    tags: ["Boats to the waves", "Reef passes", "No wetsuit"],
+    tagsHe: ["סירות לגלים", "ריפים", "ללא חליפה"],
+    status: "open",
     gradient: "linear-gradient(145deg, #071a2e 0%, #0a4a6e 60%, #0e7fa8 100%)",
     accentColor: "#0e7fa8",
-    waMsg: "שלום עומר, אני מעוניין/ת להצטרף לרשימת ההמתנה של טיול הסירה למנטאוואי (1–12 ספטמבר 2026) 🌊",
+    waMsg: "שלום עומר, אני מעוניין/ת לשמוע עוד על הטיול למנטאוואי (31 באוגוסט – 11 בספטמבר 2027) 🌊",
     image: "/images/mentawai.jpg",
   },
   {
@@ -210,10 +210,11 @@ export const CLINICS: Clinic[] = [
     descHe: "הגלים הידידותיים ביותר שלנו. בריכות חול לתורות ראשונות, פוינטים ללונגבורד, ולינה בהרי אלה.",
     tags: ["Beginner-friendly", "Ella overnight", "Nature & culture"],
     tagsHe: ["ידידותי למתחילים", "לינה באלה", "טבע ותרבות"],
-    status: "full",
+    status: "open",
+    spotsLeft: 1,
     gradient: "linear-gradient(145deg, #1e1000 0%, #7a3800 60%, #e07820 100%)",
     accentColor: "#e07820",
-    waMsg: "שלום עומר, אני מעוניין/ת להצטרף לרשימת ההמתנה של טיול הגלישה לסרי לנקה – חלון ראשון (14–23 ינואר 2027) 🌊",
+    waMsg: "שלום עומר, אני מעוניין/ת לשמוע עוד על טיול הגלישה לסרי לנקה – חלון ראשון (14–23 ינואר 2027) 🌊",
     image: "/images/sri-lanka.jpg",
   },
   {
@@ -223,10 +224,10 @@ export const CLINICS: Clinic[] = [
     loc: "Ahangama / Mirissa, Sri Lanka",
     locHe: "אהנגמה / מיריסה, סרי לנקה",
     flag: "🇱🇰",
-    dates: "Jan 30 – Feb 7, 2027",
-    datesHe: "30 בינואר – 7 בפברואר 2027",
+    dates: "Jan 30 – Feb 8, 2027",
+    datesHe: "30 בינואר – 8 בפברואר 2027",
     start: "2027-01-30",
-    end: "2027-02-07",
+    end: "2027-02-08",
     season: ["jan", "feb"],
     levels: ["beginner", "intermediate"],
     waves: ["mellow", "point"],
@@ -239,7 +240,7 @@ export const CLINICS: Clinic[] = [
     spotsLeft: 1,
     gradient: "linear-gradient(145deg, #0a1030 0%, #1a2c80 60%, #4060d8 100%)",
     accentColor: "#4060d8",
-    waMsg: "שלום עומר, אני מעוניין/ת לשמוע עוד על טיול גלישה לסרי לנקה – חלון שני (30 בינואר – 7 בפברואר 2027) 🌊",
+    waMsg: "שלום עומר, אני מעוניין/ת לשמוע עוד על טיול גלישה לסרי לנקה – חלון שני (30 בינואר – 8 בפברואר 2027) 🌊",
     image: "/images/sri-lanka.jpg",
   },
   {
@@ -262,7 +263,6 @@ export const CLINICS: Clinic[] = [
     tags: ["Reef breaks", "Long lefts", "Catamaran day"],
     tagsHe: ["ריפים", "לפטים ארוכים", "יום קטמרן"],
     status: "open",
-    spotsLeft: 10,
     gradient: "linear-gradient(145deg, #06222a 0%, #0a5a66 60%, #14a5a0 100%)",
     accentColor: "#14a5a0",
     waMsg: "שלום עומר, אני מעוניין/ת לשמוע עוד על טיול הגלישה לניקרגואה (21–31 במאי 2027) 🌊",
@@ -275,23 +275,22 @@ export const CLINICS: Clinic[] = [
     loc: "Cabo Ledo, Angola",
     locHe: "קאבו לדו, אנגולה",
     flag: "🇦🇴",
-    dates: "June–July 2027 · exact dates soon",
-    datesHe: "יוני–יולי 2027 · תאריכים מדויקים בקרוב",
-    start: "2027-06-15",
-    end: "2027-07-31",
-    tba: true,
+    dates: "Jun 17–26, 2027",
+    datesHe: "17–26 ביוני 2027",
+    start: "2027-06-17",
+    end: "2027-06-26",
     season: [],
     levels: ["beginner", "intermediate", "advanced"],
     waves: ["point", "mellow"],
     boards: ["longboard", "shortboard", "any"],
-    desc: "Cabo Ledo: a long, soft left point where you repeat the same move again and again. The full ten-day clinic, in two groups.",
-    descHe: "קאבו לדו: פוינט שמאלי ארוך ורך, שחוזרים בו על אותה תנועה שוב ושוב. הסדנה המלאה של עשרה ימים, בשתי קבוצות.",
-    tags: ["10-day clinic", "Point break", "Two groups"],
-    tagsHe: ["סדנת 10 ימים", "פוינטברייק", "שתי קבוצות"],
-    status: "soon",
+    desc: "Cabo Ledo: a long, soft left point where you repeat the same move again and again.",
+    descHe: "קאבו לדו: פוינט שמאלי ארוך ורך, שחוזרים בו על אותה תנועה שוב ושוב.",
+    tags: ["9 nights", "Point break", "Wetsuit"],
+    tagsHe: ["9 לילות", "פוינטברייק", "חליפה"],
+    status: "open",
     gradient: "linear-gradient(145deg, #1c120c 0%, #5a3a22 60%, #b9783c 100%)",
     accentColor: "#b9783c",
-    waMsg: "היי עומר, אני רוצה לשמוע על סדנת אנגולה 🇦🇴",
+    waMsg: "היי עומר, אני רוצה לשמוע על סדנת אנגולה (17–26 ביוני 2027) 🇦🇴",
     image: "/images/angola.jpg",
   },
 ];
@@ -314,8 +313,8 @@ export interface Destination {
   location: [number, number];
   clinicIds: string[];
   /**
-   * Price per surfer in US dollars, flight not included. Clinics shared with
-   * Ocean Monkeys carry the price on their page; leave it out until it is final.
+   * Price per surfer in US dollars, flight not included, for a destination whose
+   * next trip has no facts of its own yet (lib/trips.ts holds the others).
    */
   fromUsd?: number;
   /** Several prices by group size: say "from". */
@@ -325,13 +324,13 @@ export interface Destination {
 }
 
 export const DESTINATIONS: Destination[] = [
-  { id: "indonesia",   country: "Indonesia",   countryHe: "אינדונזיה",  flag: "🇮🇩", location: [-1.50,   99.80], clinicIds: ["mentawai"], fromUsd: 4600, fit: { he: "גולשים עצמאיים, גלי ריף", en: "Independent surfers, reef waves" } },
+  { id: "indonesia",   country: "Indonesia",   countryHe: "אינדונזיה",  flag: "🇮🇩", location: [-1.50,   99.80], clinicIds: ["mentawai"], fit: { he: "בינוניים ומתקדמים, גלי ריף", en: "Intermediate and advanced, reef waves" } },
   { id: "philippines", country: "Philippines", countryHe: "פיליפינים",  flag: "🇵🇭", location: [ 9.85,  126.05], clinicIds: ["phil1", "phil2"] },
-  { id: "srilanka",    country: "Sri Lanka",   countryHe: "סרי לנקה",   flag: "🇱🇰", location: [ 5.97,   80.36], clinicIds: ["srilanka1", "srilanka2"], fromUsd: 3100, fit: { he: "גולשים עצמאיים, כל הרמות", en: "Independent surfers, all levels" } },
+  { id: "srilanka",    country: "Sri Lanka",   countryHe: "סרי לנקה",   flag: "🇱🇰", location: [ 5.97,   80.36], clinicIds: ["srilanka1", "srilanka2"], fit: { he: "גולשים עצמאיים, כל הרמות", en: "Independent surfers, all levels" } },
   { id: "elsalvador",  country: "El Salvador", countryHe: "אל סלבדור",  flag: "🇸🇻", location: [13.70,  -89.20], clinicIds: ["elsalvador"] },
   { id: "mexico",      country: "Mexico",      countryHe: "מקסיקו",     flag: "🇲🇽", location: [17.70, -101.50], clinicIds: ["mexico", "mexico2"], fromUsd: 4150, fromPrice: true, fit: { he: "סלאדיטה, לונגבורד, קבוצה קטנה", en: "Saladita, longboard, small group" } },
-  { id: "nicaragua",   country: "Nicaragua",   countryHe: "ניקרגואה",   flag: "🇳🇮", location: [11.45,  -86.06], clinicIds: ["nicaragua"], fromUsd: 3450, fit: { he: "גולשים עצמאיים", en: "Independent surfers" } },
-  { id: "angola",      country: "Angola",      countryHe: "אנגולה",     flag: "🇦🇴", location: [-9.68,   13.18], clinicIds: ["angola"], fit: { he: "כל הרמות, גל ארוך ורך", en: "All levels, a long soft wave" } },
+  { id: "nicaragua",   country: "Nicaragua",   countryHe: "ניקרגואה",   flag: "🇳🇮", location: [11.45,  -86.06], clinicIds: ["nicaragua"], fit: { he: "גולשים עצמאיים, כל הרמות", en: "Independent surfers, all levels" } },
+  { id: "angola",      country: "Angola",      countryHe: "אנגולה",     flag: "🇦🇴", location: [-9.68,   13.18], clinicIds: ["angola"], fit: { he: "גולשים עצמאיים, גל ארוך ורך", en: "Independent surfers, a long soft wave" } },
 ];
 
 export const destinationOf = (clinicId: string) =>

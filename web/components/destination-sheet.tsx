@@ -7,6 +7,7 @@ import {
   GROUPS, clinicsOf, destinationOf, isPast, isPrebook, isRunning, prebookSeason, prebookYear, statusColor, statusText, wa,
   type Clinic, type Destination, type GroupKind,
 } from "@/lib/clinics";
+import { factsOf, usd } from "@/lib/trips";
 import { BOARD_LABEL, directionLabel, profileOf } from "@/lib/locations";
 import { useToday } from "@/lib/today";
 import { HOLIDAYS } from "@/lib/holidays";
@@ -250,6 +251,8 @@ function InfoTab({ clinic, onJoin }: { clinic: Clinic; onJoin: () => void }) {
         {he ? clinic.descHe : clinic.desc}
       </p>
 
+      {!prebook && <PriceCard clinic={clinic} />}
+
       {/* The wave as Omer teaches it: direction, boards, who it is for */}
       {profile && (
         <div className="mt-4 rounded-[22px] p-4" style={{ background: "rgba(255,255,255,0.05)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.07)" }}>
@@ -289,6 +292,52 @@ function InfoTab({ clinic, onJoin }: { clinic: Clinic; onJoin: () => void }) {
           : (he ? "אני רוצה להצטרף" : "I want to join")}
       </button>
     </div>
+  );
+}
+
+/** The money, plainly: the price, what it covers and what it does not. */
+function PriceCard({ clinic }: { clinic: Clinic }) {
+  const { lang } = useLang();
+  const he = lang === "he";
+  const facts = factsOf(clinic);
+  if (!facts) return null;
+  return (
+    <div className="mt-4 rounded-[22px] p-4" style={{ background: "rgba(255,255,255,0.05)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.07)" }}>
+      <div className="flex items-baseline gap-2 flex-wrap">
+        <bdi className="tnum font-black text-[28px] leading-none tracking-[-0.03em]">{usd(facts.usd)}</bdi>
+        <span className="text-[13.5px] font-bold" style={{ color: "rgba(255,255,255,0.75)" }}>{he ? "לגולש, לא כולל טיסה" : "per surfer, flight not included"}</span>
+      </div>
+      <div className="label mt-4" style={{ color: "rgba(255,255,255,0.6)" }}>{he ? "כלול במחיר" : "Included"}</div>
+      <ul className="mt-2 flex flex-col gap-1.5 list-none">
+        {facts.included.map((l) => (
+          <li key={l.en} className="flex gap-2 text-[14px] font-medium leading-snug">
+            <Check className="size-4 mt-[2px] flex-shrink-0" strokeWidth={3} style={{ color: "#3ddc84" }} />
+            {l[lang]}
+          </li>
+        ))}
+      </ul>
+      <div className="label mt-4" style={{ color: "rgba(255,255,255,0.6)" }}>{he ? "לא כלול" : "Not included"}</div>
+      <p className="mt-1.5 text-[13.5px] leading-relaxed" style={{ color: "rgba(255,255,255,0.78)" }}>
+        {facts.notIncluded.map((l) => l[lang]).join(" · ")}
+      </p>
+      {facts.book && clinic.status !== "full" && <BookLink href={facts.book} className="mt-4" />}
+    </div>
+  );
+}
+
+/** Straight to the trip's own sign-up form. */
+function BookLink({ href, className = "" }: { href: string; className?: string }) {
+  const { lang } = useLang();
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`flex items-center justify-center w-full rounded-2xl py-4 font-black text-[15.5px] no-underline ${className}`}
+      style={{ background: "#fff", color: "#111" }}
+    >
+      {lang === "he" ? "להזמנת מקום" : "Book your spot"}
+    </a>
   );
 }
 
@@ -360,6 +409,8 @@ function JoinTab({ clinic }: { clinic: Clinic }) {
   const full = clinic.status === "full";
   const [group, setGroup] = useState<GroupKind>("regular");
   const place = destinationOf(clinic.id)?.countryHe ?? clinic.nameHe;
+  const facts = factsOf(clinic);
+  const book = full ? undefined : facts?.book;
 
   if (prebook) {
     const g = GROUPS.find((x) => x.id === group)!;
@@ -439,17 +490,21 @@ function JoinTab({ clinic }: { clinic: Clinic }) {
       <p className="text-[13.5px] leading-relaxed mt-4 max-w-[300px]" style={{ color: "rgba(255,255,255,0.75)" }}>
         {full
           ? he ? "הטיול מלא כרגע. כתבו לעומר ותיכנסו לרשימת ההמתנה, מקומות מתפנים." : "This trip is full right now. Message Omer to join the waitlist, spots do open up."
+          : book
+            ? he ? "ההרשמה נפתחת באתר של Ocean Monkeys, השותפים שלי לטיול. יש שאלה לפני? כתבו לי." : "Sign-up opens on the site of Ocean Monkeys, my partners for this trip. A question first? Message me."
           : he ? "ההרשמה דרך וואטסאפ. ההודעה כבר כתובה, רק לשלוח." : "Sign-up is on WhatsApp. The message is already written, just send it."}
       </p>
+      {facts && !full && <div className="tnum mt-3 text-[15px] font-black"><bdi>{usd(facts.usd)}</bdi> <span className="font-bold" style={{ color: "rgba(255,255,255,0.7)" }}>{he ? "לגולש, לא כולל טיסה" : "per surfer, flight not included"}</span></div>}
+      {book && <BookLink href={book} className="mt-5" />}
       <a
         href={wa(clinic.waMsg)}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-5 flex items-center justify-center gap-2 w-full rounded-2xl py-4 font-black text-[15px] no-underline"
+        className={`${book ? "mt-2.5" : "mt-5"} flex items-center justify-center gap-2 w-full rounded-2xl py-4 font-black text-[15px] no-underline`}
         style={{ background: clinic.gradient, color: "#fff" }}
       >
         <MessageCircle className="size-5" />
-        {full ? (he ? "הצטרפות לרשימת המתנה" : "Join the waitlist") : (he ? "שלח הודעה לעומר" : "Message Omer")}
+        {full ? (he ? "הצטרפות לרשימת המתנה" : "Join the waitlist") : (he ? "שאלה לעומר בוואטסאפ" : "Ask Omer on WhatsApp")}
       </a>
     </div>
   );
