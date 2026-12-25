@@ -127,13 +127,15 @@ body {
 }
 
 /* ── Home: name, two doors and the way to ask, all on the first screen ── */
-.home-title { font-size: clamp(42px, 12.5vw, 64px); --home-stroke: 2.5px; }
+/* Heebo Black with each letter merged into one shape, so an outline has no lines inside the letters. Hebrew only. */
+@font-face { font-family: HeeboLine; src: url(/saladita/heebo-line.woff2) format("woff2"); font-weight: 900; font-display: swap; }
+.home-title { font-size: clamp(42px, 12.5vw, 64px); --home-stroke: 1.8px; }
 .home-doors { display: grid; gap: 10px; grid-auto-rows: clamp(128px, 20.5vh, 210px); }
 @media (min-width: 768px) {
   .home-doors { gap: 20px; grid-template-columns: 1fr 1fr; grid-auto-rows: clamp(200px, 41vh, 420px); }
 }
 @media (max-height: 700px) {
-  .home-title { font-size: clamp(36px, 10.5vw, 52px); --home-stroke: 2px; }
+  .home-title { font-size: clamp(36px, 10.5vw, 52px); --home-stroke: 1.6px; }
 }
 @media (max-height: 600px) and (max-width: 767px) {
   .home-doors { grid-auto-rows: 112px; }

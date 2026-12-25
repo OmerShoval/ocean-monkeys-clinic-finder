@@ -28,7 +28,7 @@
   --ease:cubic-bezier(.22,.9,.24,1);--wrap:1120px;--pad:20px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{overflow-x:clip;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{background:var(--paper);color:var(--ink);font:500 17px/1.5 Figtree,Heebo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 img{display:block;max-width:100%}
 a{color:inherit}
@@ -103,7 +103,7 @@ h2{font-size:clamp(42px,8vw,84px);text-align:center}
 .wave .lead{color:#dcedec}
 .line{position:relative;margin:clamp(34px,6vw,70px) 0 0;direction:ltr}
 .line svg{display:block;width:100%;height:auto;overflow:visible}
-.line path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.line .g,.line .w{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .line .g{stroke:rgba(255,255,255,.42);stroke-width:3;stroke-dasharray:2 12}
 .line .w{stroke:var(--sun);stroke-width:6}
 .secs{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,3vw,40px);margin-top:20px}

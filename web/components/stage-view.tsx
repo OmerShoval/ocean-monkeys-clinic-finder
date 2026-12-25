@@ -68,7 +68,7 @@ export function StageView({
             duration={0.9}
             className="!block"
           />
-          <span style={{ display: "block", WebkitTextStroke: "2.5px var(--ink)", color: "transparent" }}>
+          <span style={{ display: "block", fontFamily: "HeeboLine, var(--font-heebo), sans-serif", WebkitTextStroke: "1.8px var(--ink)", color: "transparent" }}>
             <SplitText
               tag="span"
               text={he ? "הגל שלך" : "Your Wave"}

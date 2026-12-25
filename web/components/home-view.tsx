@@ -100,7 +100,7 @@ export function HomeView({
         </div>
         <h1 className="home-title mt-3 font-black" style={{ lineHeight: 1, letterSpacing: "-0.04em", color: "var(--ink)" }}>
           <TitleLine text={t.name} show={here} wait={wait} />
-          <span style={{ display: "block", WebkitTextStroke: "var(--home-stroke) var(--ink)", color: "transparent" }}>
+          <span style={{ display: "block", fontFamily: "HeeboLine, var(--font-heebo), sans-serif", WebkitTextStroke: "var(--home-stroke) var(--ink)", color: "transparent" }}>
             <TitleLine text={t.role} show={here} wait={wait} />
           </span>
         </h1>
