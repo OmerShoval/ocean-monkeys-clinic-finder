@@ -313,16 +313,25 @@ export interface Destination {
   flag: string;
   location: [number, number];
   clinicIds: string[];
+  /**
+   * Price per surfer in US dollars, flight not included. Clinics shared with
+   * Ocean Monkeys carry the price on their page; leave it out until it is final.
+   */
+  fromUsd?: number;
+  /** Several prices by group size: say "from". */
+  fromPrice?: boolean;
+  /** Who it suits, in a few words. */
+  fit?: { he: string; en: string };
 }
 
 export const DESTINATIONS: Destination[] = [
-  { id: "indonesia",   country: "Indonesia",   countryHe: "אינדונזיה",  flag: "🇮🇩", location: [-1.50,   99.80], clinicIds: ["mentawai"] },
+  { id: "indonesia",   country: "Indonesia",   countryHe: "אינדונזיה",  flag: "🇮🇩", location: [-1.50,   99.80], clinicIds: ["mentawai"], fromUsd: 4600, fit: { he: "גולשים עצמאיים, גלי ריף", en: "Independent surfers, reef waves" } },
   { id: "philippines", country: "Philippines", countryHe: "פיליפינים",  flag: "🇵🇭", location: [ 9.85,  126.05], clinicIds: ["phil1", "phil2"] },
-  { id: "srilanka",    country: "Sri Lanka",   countryHe: "סרי לנקה",   flag: "🇱🇰", location: [ 5.97,   80.36], clinicIds: ["srilanka1", "srilanka2"] },
+  { id: "srilanka",    country: "Sri Lanka",   countryHe: "סרי לנקה",   flag: "🇱🇰", location: [ 5.97,   80.36], clinicIds: ["srilanka1", "srilanka2"], fromUsd: 3100, fit: { he: "גולשים עצמאיים, כל הרמות", en: "Independent surfers, all levels" } },
   { id: "elsalvador",  country: "El Salvador", countryHe: "אל סלבדור",  flag: "🇸🇻", location: [13.70,  -89.20], clinicIds: ["elsalvador"] },
-  { id: "mexico",      country: "Mexico",      countryHe: "מקסיקו",     flag: "🇲🇽", location: [17.70, -101.50], clinicIds: ["mexico", "mexico2"] },
-  { id: "nicaragua",   country: "Nicaragua",   countryHe: "ניקרגואה",   flag: "🇳🇮", location: [11.45,  -86.06], clinicIds: ["nicaragua"] },
-  { id: "angola",      country: "Angola",      countryHe: "אנגולה",     flag: "🇦🇴", location: [-9.68,   13.18], clinicIds: ["angola"] },
+  { id: "mexico",      country: "Mexico",      countryHe: "מקסיקו",     flag: "🇲🇽", location: [17.70, -101.50], clinicIds: ["mexico", "mexico2"], fromUsd: 4150, fromPrice: true, fit: { he: "סלאדיטה, לונגבורד, קבוצה קטנה", en: "Saladita, longboard, small group" } },
+  { id: "nicaragua",   country: "Nicaragua",   countryHe: "ניקרגואה",   flag: "🇳🇮", location: [11.45,  -86.06], clinicIds: ["nicaragua"], fromUsd: 3450, fit: { he: "גולשים עצמאיים", en: "Independent surfers" } },
+  { id: "angola",      country: "Angola",      countryHe: "אנגולה",     flag: "🇦🇴", location: [-9.68,   13.18], clinicIds: ["angola"], fit: { he: "כל הרמות, גל ארוך ורך", en: "All levels, a long soft wave" } },
 ];
 
 export const destinationOf = (clinicId: string) =>

@@ -149,7 +149,14 @@ function AppShell() {
           transition={{ duration: 0.26, ease: [0.32, 0, 0.24, 1] }}
           className="absolute inset-0"
         >
-          {view === "home" && <HomeView clinicsHref={VIEW_HASH.stage} />}
+          {view === "home" && (
+            <HomeView
+              clinicsHref={VIEW_HASH.stage}
+              allTripsHref={VIEW_HASH.destinations}
+              onTrip={(id) => setOpenId(id)}
+              onRecommend={() => changeMode("quiz")}
+            />
+          )}
           {view === "stage" && (
             <StageView
               focusId={focusId}

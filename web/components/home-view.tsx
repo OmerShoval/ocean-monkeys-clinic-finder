@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { DESTINATIONS, closestDate, closestFirst } from "@/lib/clinics";
+import { DESTINATIONS, closestDate, closestFirst, wa } from "@/lib/clinics";
 import { useToday } from "@/lib/today";
 import { useLang } from "@/lib/lang-context";
 import { useIntro } from "@/lib/intro";
 import { REMOTE_COACHING_URL } from "@/lib/links";
+import { HomeAnswers, WhatsAppButton } from "@/components/home-answers";
 import { Opening } from "@/components/opening";
 import SplitText from "@/components/reactbits/SplitText";
 
@@ -15,34 +16,49 @@ const COPY = {
   he: {
     name: "עומר שובל",
     role: "מאמן גלישה",
-    offer: "ליווי מרחוק וסדנאות",
+    offer: "גולשים טוב יותר, מהבית או בטיול גלישה",
     remoteTitle: "ליווי גלישה מרחוק",
-    remoteNote: "ניתוח אישי כל שבוע",
-    clinicsTitle: "סדנאות גלישה",
-    clinicsNote: "גולשים יחד בעולם",
-    next: "הקרובה",
+    remoteWhat: "ניתוח וידאו אישי כל שבוע",
+    remotePrice: "מ־₪99 לחודש",
+    clinicsTitle: "סדנאות וטיולי גלישה",
+    clinicsWhat: "עשרה ימים איתי במים",
+    from: "מ־",
+    next: "הקרוב",
+    ask: "שאלה? כתבו לי בוואטסאפ",
+    askMsg: "היי עומר, הגעתי מהאתר ויש לי שאלה 🌊",
   },
   en: {
     name: "Omer Shoval",
     role: "Surf Coach",
-    offer: "Remote coaching and clinics",
+    offer: "Surf better, from home or on a surf trip",
     remoteTitle: "Remote surf coaching",
-    remoteNote: "Weekly analysis",
-    clinicsTitle: "Surf clinics",
-    clinicsNote: "Around the world",
+    remoteWhat: "Personal video analysis every week",
+    remotePrice: "From ₪99 a month",
+    clinicsTitle: "Surf clinics and trips",
+    clinicsWhat: "Ten days with me in the water",
+    from: "From ",
     next: "Next",
+    ask: "Question? Message me on WhatsApp",
+    askMsg: "Hi Omer, I came from your website and have a question 🌊",
   },
 } as const;
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
- * The front door: who Omer is, and the two ways to surf with him. It wears the
- * clinics' own title, cards and nav, so both sides read as one place. Both
- * doors are plain links: they open in a new tab, get shared and work before
- * the page has finished loading.
+ * The front door. The first screen answers in five seconds: who Omer is, what
+ * he gives, what it costs and how to ask. The answers under it (HomeAnswers)
+ * take a person the rest of the way. Both doors are plain links: they open in
+ * a new tab, get shared and work before the page has finished loading.
  */
-export function HomeView({ clinicsHref }: { clinicsHref: string }) {
+export function HomeView({
+  clinicsHref, allTripsHref, onTrip, onRecommend,
+}: {
+  clinicsHref: string;
+  allTripsHref: string;
+  onTrip: (destinationId: string) => void;
+  onRecommend: () => void;
+}) {
   const { lang } = useLang();
   const he = lang === "he";
   const t = COPY[lang];
@@ -53,6 +69,7 @@ export function HomeView({ clinicsHref }: { clinicsHref: string }) {
   const [wait] = useState(phase === "done" ? 0 : 0.3);
   const today = useToday();
   const next = useMemo(() => [...DESTINATIONS].sort(closestFirst(today))[0], [today]);
+  const clinicsPrice = `${t.from}$${Math.min(...DESTINATIONS.map((d) => d.fromUsd ?? Infinity)).toLocaleString("en-US")}`;
 
   const rise = (delay: number) => ({
     initial: { opacity: 0, y: 24 },
@@ -65,8 +82,8 @@ export function HomeView({ clinicsHref }: { clinicsHref: string }) {
   return (
     <main
       ref={page}
-      className="relative h-full flex flex-col overflow-hidden"
-      style={{ background: "var(--canvas)", direction: he ? "rtl" : "ltr", paddingBottom: "calc(var(--nav-pad) + 6px)" }}
+      className={`relative h-full ${here ? "scroll-y overflow-x-hidden" : "overflow-hidden"}`}
+      style={{ background: "var(--canvas)", direction: he ? "rtl" : "ltr", paddingBottom: "calc(var(--nav-pad) + 16px)" }}
     >
       <Opening phase={phase} page={page} />
 
@@ -88,12 +105,13 @@ export function HomeView({ clinicsHref }: { clinicsHref: string }) {
         </motion.p>
       </div>
 
-      <div className="home-doors flex-1 min-h-0 w-full max-w-[1080px] mx-auto my-auto px-4 mt-4 lg:mt-7">
+      <div className="home-doors w-full max-w-[1080px] mx-auto px-4 mt-4 lg:mt-6">
         <motion.div {...rise(0.1)} className="min-w-0 min-h-0">
           <Door
             href={REMOTE_COACHING_URL}
             title={t.remoteTitle}
-            note={t.remoteNote}
+            what={t.remoteWhat}
+            note={t.remotePrice}
             image="/images/home/remote-wave.webp"
             imageClass="object-[60%_38%]"
             he={he}
@@ -103,7 +121,8 @@ export function HomeView({ clinicsHref }: { clinicsHref: string }) {
           <Door
             href={clinicsHref}
             title={t.clinicsTitle}
-            note={today && next ? `${t.next}: ${closestDate(next, today, lang).replace(/,? 20\d\d$/, "")}` : t.clinicsNote}
+            what={t.clinicsWhat}
+            note={today && next ? `${clinicsPrice} · ${t.next}: ${closestDate(next, today, lang).replace(/,? 20\d\d$/, "")}` : clinicsPrice}
             image="/images/home/clinic-group.webp"
             imageClass="object-[50%_38%]"
             he={he}
@@ -111,13 +130,21 @@ export function HomeView({ clinicsHref }: { clinicsHref: string }) {
         </motion.div>
       </div>
 
-      <div className="flex items-center justify-center gap-6 h-8 mt-3 flex-shrink-0" style={{ direction: "ltr" }}>
+      <motion.div {...rise(0.3)} className="w-full max-w-[1080px] mx-auto px-4 mt-3 flex justify-center">
+        <WhatsAppButton href={wa(t.askMsg)}>{t.ask}</WhatsAppButton>
+      </motion.div>
+
+      <div className="flex items-center justify-center gap-6 h-8 mt-3.5" style={{ direction: "ltr" }}>
         <div data-logo="slb" className="flex items-center gap-2" style={logo}>
           <img src="/images/brand/surf-life-book.webp" alt="" className="size-8" />
           <span className="text-[13.5px] font-extrabold tracking-[-0.02em] whitespace-nowrap" style={{ color: "var(--ink)" }}>Surf Life Book</span>
         </div>
         <img data-logo="om" src="/images/brand/ocean-monkeys.svg" alt="Ocean Monkeys" width={135} height={32} className="h-8 w-auto" style={logo} />
       </div>
+
+      <motion.div {...rise(0.35)}>
+        <HomeAnswers today={today} allTripsHref={allTripsHref} onTrip={onTrip} onRecommend={onRecommend} />
+      </motion.div>
     </main>
   );
 }
@@ -136,11 +163,13 @@ function TitleLine({ text, show, wait }: { text: string; show: boolean; wait: nu
 
 /** One of the two ways in. Same size, same weight, so neither one is "the" door. */
 function Door({
-  href, title, note, image, imageClass, he,
+  href, title, what, note, image, imageClass, he,
 }: {
   href: string;
   title: string;
-  /** One short line in the clinics' own status pill. */
+  /** What you get, in one line. */
+  what: string;
+  /** What it costs, in the clinics' own status pill. */
   note: string;
   image: string;
   imageClass: string;
@@ -160,7 +189,7 @@ function Door({
       />
       <span
         className="absolute inset-0"
-        style={{ background: "linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.42) 38%, rgba(0,0,0,0) 66%)" }}
+        style={{ background: "linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.5) 46%, rgba(0,0,0,0) 84%)" }}
       />
       <span
         className="absolute top-3 end-3 w-8 h-8 rounded-full flex items-center justify-center"
@@ -168,8 +197,9 @@ function Door({
       >
         <Go className="size-4" strokeWidth={2.6} />
       </span>
-      <span className="relative flex flex-col items-start gap-2 p-3.5 lg:p-6">
+      <span className="relative flex flex-col items-start gap-1.5 lg:gap-2.5 p-3.5 lg:p-6">
         <span className="text-[24px] lg:text-[32px] font-black leading-[1.05] tracking-[-0.035em] text-balance">{title}</span>
+        <span className="-mt-1 text-[14px] lg:text-[17px] font-bold leading-tight">{what}</span>
         <span
           className="tnum inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] lg:text-[13px] font-extrabold whitespace-nowrap"
           style={{ background: "var(--ink)", color: "var(--canvas)" }}
