@@ -41,6 +41,12 @@ const decide = (): IntroPhase => {
   return skip ? "done" : "play";
 };
 
+/** Someone coming back to a page they already know: it should simply be there. */
+export const isReturn = () => {
+  const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  return nav?.type === "back_forward" || fromSite();
+};
+
 const read = () => (phase ??= decide());
 const subscribe = (cb: () => void) => { listeners.add(cb); return () => { listeners.delete(cb); }; };
 
