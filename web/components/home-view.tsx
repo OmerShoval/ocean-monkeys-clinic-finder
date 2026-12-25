@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { DESTINATIONS, closestDate, closestFirst } from "@/lib/clinics";
 import { useToday } from "@/lib/today";
 import { useLang } from "@/lib/lang-context";
+import { useIntro } from "@/lib/intro";
 import { REMOTE_COACHING_URL } from "@/lib/links";
+import { Opening } from "@/components/opening";
 import SplitText from "@/components/reactbits/SplitText";
 
 const COPY = {
@@ -14,7 +16,6 @@ const COPY = {
     name: "עומר שובל",
     role: "מאמן גלישה",
     offer: "ליווי מרחוק וסדנאות",
-    photo: "עומר שובל גולש",
     remoteTitle: "ליווי גלישה מרחוק",
     remoteNote: "ניתוח אישי כל שבוע",
     clinicsTitle: "סדנאות גלישה",
@@ -25,7 +26,6 @@ const COPY = {
     name: "Omer Shoval",
     role: "Surf Coach",
     offer: "Remote coaching and clinics",
-    photo: "Omer Shoval surfing",
     remoteTitle: "Remote surf coaching",
     remoteNote: "Weekly analysis",
     clinicsTitle: "Surf clinics",
@@ -37,86 +37,101 @@ const COPY = {
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
- * The front door: who Omer is, and the two ways to surf with him. It is built
- * on the globe screen's own skeleton (title, circle, picker, nav), so walking
- * into the clinics turns his photo into the globe instead of changing sites.
- * Both doors are plain links: they open in a new tab, get shared and work
- * before the page has finished loading.
+ * The front door: who Omer is, and the two ways to surf with him. It wears the
+ * clinics' own title, cards and nav, so both sides read as one place. Both
+ * doors are plain links: they open in a new tab, get shared and work before
+ * the page has finished loading.
  */
 export function HomeView({ clinicsHref }: { clinicsHref: string }) {
   const { lang } = useLang();
   const he = lang === "he";
   const t = COPY[lang];
-  const still = useReducedMotion();
+  const page = useRef<HTMLElement>(null);
+  const phase = useIntro();
+  const here = phase === "done";
+  /** After the opening the page lets the logos land first; coming back home it is just there. */
+  const [wait] = useState(phase === "done" ? 0 : 0.3);
   const today = useToday();
   const next = useMemo(() => [...DESTINATIONS].sort(closestFirst(today))[0], [today]);
 
   const rise = (delay: number) => ({
-    initial: still ? false : { opacity: 0, y: 18 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, delay, ease: EASE },
+    initial: { opacity: 0, y: 24 },
+    animate: here ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 },
+    transition: { duration: 0.6, delay: delay + wait, ease: EASE },
   });
+  /** The opening moves these; without it they are simply there. */
+  const logo = { opacity: here ? 1 : 0 };
 
   return (
     <main
-      className="h-full flex flex-col overflow-hidden"
-      style={{ background: "var(--canvas)", direction: he ? "rtl" : "ltr", paddingBottom: "calc(var(--nav-pad) + 8px)" }}
+      ref={page}
+      className="relative h-full flex flex-col overflow-hidden"
+      style={{ background: "var(--canvas)", direction: he ? "rtl" : "ltr", paddingBottom: "calc(var(--nav-pad) + 6px)" }}
     >
-      <div className="relative z-10 text-center px-4 pointer-events-none" style={{ paddingTop: "max(52px, calc(var(--sat) + 40px))" }}>
-        <h1 className="home-title font-black" style={{ lineHeight: 1, letterSpacing: "-0.04em", color: "var(--ink)" }}>
-          <SplitText tag="span" text={t.name} splitType="words" effect="blur" trigger="load" delay={90} duration={0.9} className="!block" />
+      <Opening phase={phase} page={page} />
+
+      <div className="text-center px-4" style={{ paddingTop: "max(22px, calc(var(--sat) + 14px))" }}>
+        <div className="flex items-center justify-center gap-2 h-9" style={{ direction: "ltr", color: "#1e2a33" }} role="img" aria-label="Ocean Athlete">
+          <img data-logo="mark" src="/images/brand/ocean-athlete.webp" alt="" className="h-8 w-auto" style={logo} />
+          <span data-logo="word" className="text-[21px] leading-none tracking-[0.08em] whitespace-nowrap pt-[3px]" style={{ ...logo, fontFamily: "var(--font-bebas)" }}>
+            OCEAN ATHLETE
+          </span>
+        </div>
+        <h1 className="home-title mt-3 font-black" style={{ lineHeight: 1, letterSpacing: "-0.04em", color: "var(--ink)" }}>
+          <TitleLine text={t.name} show={here} wait={wait} />
           <span style={{ display: "block", WebkitTextStroke: "var(--home-stroke) var(--ink)", color: "transparent" }}>
-            <SplitText tag="span" text={t.role} splitType="words" effect="blur" trigger="load" delay={90} duration={0.9} className="!block" />
+            <TitleLine text={t.role} show={here} wait={wait} />
           </span>
         </h1>
-        <motion.p {...rise(0.35)} className="mt-2.5 text-[14px] font-bold" style={{ color: "var(--ink-muted)" }}>
+        <motion.p {...rise(0.15)} className="mt-2 text-[14px] font-bold" style={{ color: "var(--ink-muted)" }}>
           {t.offer}
         </motion.p>
       </div>
 
-      <div className="home-grid flex-1 min-h-0 w-full max-w-[1180px] mx-auto px-4 lg:px-8">
-        <div className="home-circle-cell relative min-h-0 flex items-center justify-center" style={{ gridArea: "circle" }}>
-          <div
-            className="home-circle absolute rounded-full pointer-events-none"
-            style={{
-              background: "radial-gradient(circle, rgba(40,90,255,0.22) 0%, rgba(20,50,200,0.1) 55%, transparent 78%)",
-              filter: "blur(32px)",
-              scale: 1.15,
-            }}
-          />
-          <motion.div
-            className="home-circle relative rounded-full overflow-hidden"
-            initial={still ? false : { opacity: 0, scale: 0.82 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
-          >
-            <img src="/images/home/omer-circle.webp" alt={t.photo} fetchPriority="high" className="home-drift w-full h-full object-cover" />
-          </motion.div>
-        </div>
-
-        <motion.div {...rise(0.3)} className="min-w-0" style={{ gridArea: "remote" }}>
+      <div className="home-doors flex-1 min-h-0 w-full max-w-[1080px] mx-auto my-auto px-4 mt-4 lg:mt-7">
+        <motion.div {...rise(0.1)} className="min-w-0 min-h-0">
           <Door
             href={REMOTE_COACHING_URL}
             title={t.remoteTitle}
             note={t.remoteNote}
             image="/images/home/remote-wave.webp"
-            imageClass="object-[52%_50%]"
+            imageClass="object-[60%_38%]"
             he={he}
           />
         </motion.div>
-        <motion.div {...rise(0.38)} className="min-w-0" style={{ gridArea: "clinics" }}>
+        <motion.div {...rise(0.2)} className="min-w-0 min-h-0">
           <Door
             href={clinicsHref}
             title={t.clinicsTitle}
             note={today && next ? `${t.next}: ${closestDate(next, today, lang).replace(/,? 20\d\d$/, "")}` : t.clinicsNote}
             image="/images/home/clinic-group.webp"
-            imageClass="object-[36%_50%]"
+            imageClass="object-[50%_38%]"
             he={he}
           />
         </motion.div>
       </div>
+
+      <div className="flex items-center justify-center gap-6 h-8 mt-3 flex-shrink-0" style={{ direction: "ltr" }}>
+        <div data-logo="slb" className="flex items-center gap-2" style={logo}>
+          <img src="/images/brand/surf-life-book.webp" alt="" className="size-8" />
+          <span className="text-[13.5px] font-extrabold tracking-[-0.02em] whitespace-nowrap" style={{ color: "var(--ink)" }}>Surf Life Book</span>
+        </div>
+        <img data-logo="om" src="/images/brand/ocean-monkeys.svg" alt="Ocean Monkeys" width={135} height={32} className="h-8 w-auto" style={logo} />
+      </div>
     </main>
   );
+}
+
+/** A line of the title. It is in the page from the start and blurs in once the opening is over. */
+function TitleLine({ text, show, wait }: { text: string; show: boolean; wait: number }) {
+  const [shown, setShown] = useState(wait === 0);
+  useEffect(() => {
+    if (!show || shown) return;
+    const id = setTimeout(() => setShown(true), wait * 1000);
+    return () => clearTimeout(id);
+  }, [show, shown, wait]);
+  if (!shown) return <span className="block invisible">{text}</span>;
+  return <SplitText tag="span" text={text} splitType="words" effect="blur" trigger="load" delay={90} duration={0.8} className="!block" />;
 }
 
 /** One of the two ways in. Same size, same weight, so neither one is "the" door. */
@@ -135,7 +150,7 @@ function Door({
   return (
     <a
       href={href}
-      className="home-door group relative flex flex-col justify-end overflow-hidden rounded-3xl no-underline outline-none transition-transform duration-200 active:scale-[0.97] focus-visible:ring-4 focus-visible:ring-[var(--ink-faint)]"
+      className="group relative flex h-full flex-col justify-end overflow-hidden rounded-3xl no-underline outline-none transition-transform duration-200 active:scale-[0.97] focus-visible:ring-4 focus-visible:ring-[var(--ink-faint)]"
       style={{ color: "#fff", background: "var(--night)", boxShadow: "0 14px 34px rgba(0,0,0,0.18)" }}
     >
       <img
@@ -153,10 +168,10 @@ function Door({
       >
         <Go className="size-4" strokeWidth={2.6} />
       </span>
-      <span className="relative flex flex-col items-start gap-2 p-3 lg:p-5">
-        <span className="text-[18px] min-[360px]:text-[19px] min-[390px]:text-[21px] lg:text-[28px] font-black leading-[1.05] tracking-[-0.035em] text-balance">{title}</span>
+      <span className="relative flex flex-col items-start gap-2 p-3.5 lg:p-6">
+        <span className="text-[24px] lg:text-[32px] font-black leading-[1.05] tracking-[-0.035em] text-balance">{title}</span>
         <span
-          className="tnum inline-flex items-center gap-1.5 rounded-full px-2 min-[360px]:px-2.5 py-1 text-[10.5px] min-[360px]:text-[11.5px] lg:text-[13px] font-extrabold whitespace-nowrap"
+          className="tnum inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] lg:text-[13px] font-extrabold whitespace-nowrap"
           style={{ background: "var(--ink)", color: "var(--canvas)" }}
         >
           <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "var(--coral)" }} />

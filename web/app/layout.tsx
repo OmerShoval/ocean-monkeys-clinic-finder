@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, Heebo } from "next/font/google";
+import { Bebas_Neue, Figtree, Heebo } from "next/font/google";
 import "./globals.css";
 
 // Same pair as the Surf Life Book app: Figtree for Latin, and Heebo, its
@@ -17,6 +17,9 @@ const heebo = Heebo({
   subsets: ["hebrew", "latin"],
   display: "swap",
 });
+
+// Only for the "OCEAN ATHLETE" wordmark beside the logo.
+const bebas = Bebas_Neue({ weight: "400", variable: "--font-bebas", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   title: "עומר שובל, מאמן גלישה | ליווי מרחוק וסדנאות",
@@ -36,7 +39,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="he" dir="rtl" className={`${figtree.variable} ${heebo.variable} h-full`}>
+    <html lang="he" dir="rtl" className={`${figtree.variable} ${heebo.variable} ${bebas.variable} h-full`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

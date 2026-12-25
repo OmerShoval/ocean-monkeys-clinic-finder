@@ -12,13 +12,14 @@ import { DestinationSheet } from "@/components/destination-sheet";
 import { Onboarding, type OnboardingMode } from "@/components/onboarding/onboarding";
 import { DESTINATIONS } from "@/lib/clinics";
 import { VIEW_HASH, openView, useView } from "@/lib/view-route";
+import { useIntro } from "@/lib/intro";
 import { LangProvider, useLang } from "@/lib/lang-context";
 
 const ORDER: ViewId[] = ["home", "stage", "destinations", "calendar"];
 /** Set once a visitor has met the clinics' welcome screen, so it greets them only once. */
 const SEEN_KEY = "om:onboarded";
 
-/** Between home and the globe the circle stays put, so those two only fade. */
+/** Home and the globe share one title spot, so between those two we only fade. */
 type Move = { dir: number; fade: boolean };
 const SLIDE = {
   enter: ({ dir, fade }: Move) => ({ opacity: 0, x: fade ? 0 : dir * 36 }),
@@ -70,6 +71,8 @@ function TopControls({ onHelp }: { onHelp?: () => void }) {
 
 function AppShell() {
   const view = useView();
+  /** The opening has the screen to itself: controls arrive with the page. */
+  const opening = useIntro() !== "done" && view === "home";
   /** Destination the globe is turned to. */
   const [focusId, setFocusId] = useState<string | null>(null);
   /** Destination whose sheet is open over the globe. */
@@ -133,7 +136,7 @@ function AppShell() {
 
   return (
     <div className="fixed inset-0 overflow-hidden" style={{ background: "var(--canvas)" }}>
-      <TopControls onHelp={view === "home" ? undefined : () => changeMode("welcome")} />
+      {!opening && <TopControls onHelp={view === "home" ? undefined : () => changeMode("welcome")} />}
 
       <AnimatePresence mode="wait" custom={move}>
         <motion.div
@@ -162,7 +165,7 @@ function AppShell() {
         </motion.div>
       </AnimatePresence>
 
-      <BottomNav active={view} onChange={go} />
+      {!opening && <BottomNav active={view} onChange={go} />}
 
       {/* The globe's destination sheet lives here so the tour and the
           recommendation can open it too. */}

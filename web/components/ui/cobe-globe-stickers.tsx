@@ -22,6 +22,8 @@ interface GlobeStickersProps {
   focusId?: string | null
   /** Marker drawn larger and lifted. */
   activeId?: string | null
+  /** How long the globe takes to fade in, in ms. */
+  fadeMs?: number
 }
 
 const PI = Math.PI
@@ -56,6 +58,7 @@ export function GlobeStickers({
   onDragStart,
   focusId = null,
   activeId = null,
+  fadeMs = 1200,
 }: GlobeStickersProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const pointerInteracting = useRef<{ x: number; y: number } | null>(null)
@@ -221,7 +224,7 @@ export function GlobeStickers({
           height: "100%",
           cursor: "grab",
           opacity: 0,
-          transition: "opacity 1.2s ease",
+          transition: `opacity ${fadeMs}ms ease`,
           borderRadius: "50%",
           touchAction: "none",
         }}
