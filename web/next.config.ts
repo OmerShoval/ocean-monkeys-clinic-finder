@@ -1,9 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // The Saladita page is one hand-made file in public/saladita.
+  // Each of these pages is one hand-made file in public.
   async rewrites() {
-    return [{ source: "/saladita", destination: "/saladita/index.html" }];
+    return [
+      { source: "/saladita", destination: "/saladita/index.html" },
+      { source: "/coaching", destination: "/coaching/index.html" },
+    ];
   },
 };
 

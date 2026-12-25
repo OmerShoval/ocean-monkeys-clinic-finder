@@ -140,3 +140,15 @@ body {
 @media (max-height: 600px) and (max-width: 767px) {
   .home-doors { grid-auto-rows: 112px; }
 }
+
+/* ── Coming home from the coaching or Saladita page ──
+   Those pages rise over this one (public/shared/pages.css); on the way back
+   they slide down again and this one comes forward from behind. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: page-drop 0.46s cubic-bezier(0.5, 0, 0.3, 1) both; z-index: 1; }
+::view-transition-new(root) { animation: page-forward 0.46s cubic-bezier(0.3, 0.8, 0.3, 1) both; }
+@keyframes page-drop { to { transform: translateY(100%); } }
+@keyframes page-forward { from { transform: scale(0.94); opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

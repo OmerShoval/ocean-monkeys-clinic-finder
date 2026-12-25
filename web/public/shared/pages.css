@@ -1,0 +1,16 @@
+/* What the site's hand-made pages share: the way back home, and the move
+   between pages. The page being opened rises over the one it came from; the
+   home page (app/globals.css) plays the same move backwards. */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:page-under .5s cubic-bezier(.3,.8,.3,1) both}
+::view-transition-new(root){animation:page-rise .5s cubic-bezier(.22,.9,.24,1) both}
+@keyframes page-under{to{transform:scale(.94);opacity:.35}}
+@keyframes page-rise{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+.nav .back{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 17px;margin-inline-start:-4px;border-radius:999px;background:rgba(255,255,255,.18);font-weight:800;font-size:14.5px;text-decoration:none;white-space:nowrap;transition:transform .25s cubic-bezier(.22,.9,.24,1),background .4s}
+.nav .back svg{width:18px;height:18px;flex:none}
+.nav .back:active{transform:scale(.95)}
+.nav.on .back{background:rgba(10,30,36,.08)}
+.nav .side{display:flex;align-items:center;gap:14px}
+@media(max-width:560px){.nav .brand{display:none}}

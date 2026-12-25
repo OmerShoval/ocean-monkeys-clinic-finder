@@ -115,6 +115,13 @@ function AppShell() {
   useEffect(() => { if (view !== "stage") clearTimer(); }, [view]);
   useEffect(() => clearTimer, []);
 
+  // The coaching and Saladita pages read this to know where "back" leads.
+  useEffect(() => {
+    const leave = () => { try { sessionStorage.setItem("om:left", window.location.hash); } catch { /* private mode */ } };
+    window.addEventListener("pagehide", leave);
+    return () => window.removeEventListener("pagehide", leave);
+  }, []);
+
   // First time at the globe: let it arrive, then greet. `?welcome` always greets.
   useEffect(() => {
     if (view !== "stage") return;

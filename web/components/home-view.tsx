@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { DESTINATIONS, closestDate, closestFirst, wa } from "@/lib/clinics";
@@ -73,6 +73,22 @@ export function HomeView({
   const today = useToday();
   const next = useMemo(() => [...DESTINATIONS].sort(closestFirst(today))[0], [today]);
   const clinicsPrice = `${t.from}${usd(Math.min(...DESTINATIONS.map((d) => fromUsdOf(d) ?? Infinity)))}`;
+
+  // Back from the coaching or Saladita page: the exact spot they left. Phones
+  // usually keep the whole page alive; this is for when they do not.
+  useLayoutEffect(() => {
+    const el = page.current;
+    if (!here || !el) return;
+    try {
+      const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+      const top = Number(sessionStorage.getItem("om:top"));
+      sessionStorage.removeItem("om:top");
+      if (nav?.type === "back_forward" && top) el.scrollTop = top;
+    } catch { /* private mode */ }
+    const leave = () => { try { sessionStorage.setItem("om:top", String(Math.round(el.scrollTop))); } catch { /* private mode */ } };
+    window.addEventListener("pagehide", leave);
+    return () => window.removeEventListener("pagehide", leave);
+  }, [here]);
 
   const rise = (delay: number) => ({
     initial: { opacity: 0, y: 24 },

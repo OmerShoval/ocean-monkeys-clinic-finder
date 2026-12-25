@@ -331,8 +331,7 @@ function BookLink({ href, own, className = "" }: { href: string; own?: boolean; 
   return (
     <a
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      {...(own ? {} : { target: "_blank", rel: "noopener noreferrer" })}
       className={`flex items-center justify-center w-full rounded-2xl py-4 font-black text-[15.5px] no-underline ${className}`}
       style={{ background: "#fff", color: "#111" }}
     >

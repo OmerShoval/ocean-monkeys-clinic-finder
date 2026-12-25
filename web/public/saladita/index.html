@@ -94,6 +94,8 @@ h2{font-size:clamp(42px,8vw,84px);text-align:center}
 .who li{padding:18px 0;border-bottom:1.5px solid var(--line);font-weight:900;font-size:clamp(23px,3.1vw,36px);letter-spacing:-.035em;line-height:1.12;text-wrap:balance}
 .who .no{margin-top:20px;color:var(--mute);font-weight:600;font-size:clamp(16px,1.8vw,19px);line-height:1.45;text-wrap:pretty}
 
+.read{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:10px;font-weight:800;font-size:16px;text-underline-offset:4px}
+#terms{scroll-margin-top:92px}
 /* saving a place, and the terms */
 .save{padding:clamp(70px,10vw,120px) 0 clamp(120px,14vw,170px)}
 .steps{display:grid;gap:14px;margin-top:clamp(28px,5vw,52px)}
@@ -101,12 +103,9 @@ h2{font-size:clamp(42px,8vw,84px);text-align:center}
 .steps i{display:block;font-style:normal;font-weight:900;font-size:clamp(46px,6vw,64px);letter-spacing:-.05em;line-height:.9;color:var(--sun)}
 .steps b{display:block;margin-top:14px;font-weight:900;font-size:clamp(22px,2.5vw,28px);letter-spacing:-.035em;line-height:1.1}
 .steps span.d{display:block;margin-top:8px;font-weight:600;font-size:16.5px;line-height:1.42;color:var(--mute);text-wrap:pretty}
-.terms{max-width:760px;margin:16px auto 0;background:var(--soft);border-radius:30px;padding:0 clamp(20px,3.4vw,34px)}
-.terms summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:68px;font-weight:900;font-size:clamp(20px,2.4vw,25px);letter-spacing:-.03em;cursor:pointer;list-style:none}
-.terms summary::-webkit-details-marker{display:none}
-.terms summary svg{width:24px;height:24px;flex:none;transition:transform .35s var(--ease)}
-.terms[open] summary svg{transform:rotate(180deg)}
-.terms h3{font-weight:900;font-size:19px;letter-spacing:-.025em}
+.terms{max-width:760px;margin:16px auto 0;background:var(--soft);border-radius:30px;padding:clamp(24px,3.6vw,36px) clamp(20px,3.4vw,34px)}
+.terms h3{font-weight:900;font-size:clamp(27px,3.4vw,36px);letter-spacing:-.04em;line-height:1.1;margin-bottom:6px}
+.terms .why{border-top:1.5px solid #d8d3c4;padding-top:18px}
 .terms p,.terms dd{font-weight:600;font-size:16.5px;line-height:1.5;color:#3f3f39;text-wrap:pretty}
 .terms p+p{margin-top:10px}
 .terms dl{margin-top:20px}
@@ -233,11 +232,14 @@ footer img{height:34px;margin:0 auto 12px;filter:brightness(0) invert(1)}
   .js .rise,.js .hero .soft,.js .lift .mask>span{opacity:1;transform:none}
   .js .wipe{clip-path:none}
 }
+main [tabindex="-1"]:focus{outline:none}
 </style>
+<link rel="stylesheet" href="/shared/pages.css">
 </head>
 <body>
 <header class="nav" id="nav"><div>
-  <a class="brand" href="/"><img src="/saladita/ocean-athlete.webp" alt="">עומר שובל</a>
+  <div class="side"><a class="back" href="/" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>לדף הבית</span></a>
+  <a class="brand" href="/"><img src="/saladita/ocean-athlete.webp" alt="">עומר שובל</a></div>
   <a class="btn" href="#price">כמה זה עולה?</a>
 </div></header>
 
@@ -357,7 +359,8 @@ footer img{height:34px;margin:0 auto 12px;filter:brightness(0) invert(1)}
     <p class="sum num" id="amount" aria-live="polite">$4,150</p>
     <p class="per" id="per"></p>
     <a class="btn sun" data-join data-track="saladita-join">לשמור מקום</a>
-    <p class="fine">נפתחת הודעה לעומר בוואטסאפ. בלי תשלום עכשיו. <a href="#save">מקדמה ותנאי ביטול</a></p>
+    <p class="fine">נפתחת הודעה לעומר בוואטסאפ. בלי תשלום עכשיו.</p>
+    <a class="read" href="#terms">לפני ששומרים מקום: תנאי הביטול</a>
   </div>
 </div></section>
 
@@ -368,15 +371,19 @@ footer img{height:34px;margin:0 auto 12px;filter:brightness(0) invert(1)}
     <li class="rise" style="--d:.08s"><i class="num" style="text-align:right">2</i><b>רואים שזה מתאים</b><span class="d">מדברים על הרמה, על מה שרוצים לשפר ועל החדר.</span></li>
     <li class="rise" style="--d:.16s"><i class="num" style="text-align:right">3</i><b>מקדמה של <span class="num">$1,000</span></b><span class="d">והמקום שמור.</span></li>
   </ol>
-  <details class="terms rise"><summary>תנאי ביטול<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <p>הטיול הזה הוא לא מוצר מדף. אני מציע אותו לאנשים קרובים אליי, מתוך חיבור אישי ורצון ליצור משהו מיוחד ומעמיק, ברמה הכי גבוהה שיש.</p>
-    <p>מאחורי הקלעים אני סוגר מראש עם מלונות, צלמים, מדריכים ועוד. הם דורשים התחייבות מראש, לעיתים עד <span class="num">50%</span> מהתשלום הכולל. זו העבודה שלי, וזה מה שמאפשר לי להמשיך ליצור את הקסם הזה.</p>
+  <div class="terms rise" id="terms">
+    <h3>תנאי ביטול</h3>
+    <p>כדאי לקרוא לפני ששומרים מקום.</p>
     <dl>
       <div><dt>ביטול עד <span class="num">50</span> יום לפני היציאה</dt><dd>החזר של <span class="num">75%</span> מעלות המלון, <span class="num">50%</span> מעלות ההדרכה ו־<span class="num">50%</span> מעלות הצלם והרכב.</dd></div>
       <div><dt>ביטול פחות מ־<span class="num">15</span> יום לפני היציאה</dt><dd>אין החזר. אם נמצא מחליף, באחריות מי שמבטל, יוחזר כל הסכום בניכוי עלויות שכבר שולמו לספקים.</dd></div>
       <div><dt>כוח עליון, למשל פרוץ מלחמה</dt><dd>יותר מחודש לפני היציאה: החזר מלא. פחות מחודש לפני: החזר של <span class="num">85%</span>.</dd></div>
     </dl>
-  </details>
+    <div class="why">
+    <p>הטיול הזה הוא לא מוצר מדף. אני מציע אותו לאנשים קרובים אליי, מתוך חיבור אישי ורצון ליצור משהו מיוחד ומעמיק, ברמה הכי גבוהה שיש.</p>
+    <p>מאחורי הקלעים אני סוגר מראש עם מלונות, צלמים, מדריכים ועוד. הם דורשים התחייבות מראש, לעיתים עד <span class="num">50%</span> מהתשלום הכולל. זו העבודה שלי, וזה מה שמאפשר לי להמשיך ליצור את הקסם הזה.</p>
+    </div>
+  </div>
 </div></section>
 
 <section class="omer"><div class="edge top" data-edge="#f9f8f4"></div><div class="wrap two">
@@ -392,7 +399,7 @@ footer img{height:34px;margin:0 auto 12px;filter:brightness(0) invert(1)}
   <h2 class="lift"><span class="mask"><span>נתראה</span></span> <span class="mask"><span class="out">במים.</span></span></h2>
   <p class="when rise"><span class="num">5</span> עד <span class="num">15</span> בדצמבר <span class="num">2027</span></p>
   <a class="btn sun rise" data-join data-track="saladita-join">לשמור מקום</a>
-  <a class="t rise" href="https://surf-life-book.vercel.app/landing" data-track="digital">לא מתאים כרגע? אפשר להתחיל בליווי גלישה מרחוק</a>
+  <a class="t rise" href="/coaching" data-track="digital">לא מתאים כרגע? אפשר להתחיל בליווי גלישה מרחוק</a>
 </div></section>
 </main>
 <footer><div class="wrap"><img src="/saladita/ocean-athlete.webp" alt="Ocean Athlete">עומר שובל, מאמן גלישה</div></footer>
@@ -460,5 +467,6 @@ addEventListener("scroll",ask,{passive:true});addEventListener("resize",ask);ask
 new IntersectionObserver(([e],o)=>{if(e.isIntersecting){o.disconnect();$$("img",run).forEach(i=>i.loading="eager")}},{rootMargin:"1500px"}).observe(run);
 })();
 </script>
+<script src="/shared/back.js"></script>
 </body>
 </html>

@@ -192,7 +192,7 @@ export function HomeAnswers({
       <section className="rounded-3xl p-5 lg:p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-4" style={{ background: "var(--canvas-soft)" }}>
         <h2 className="text-[21px] lg:text-[26px] font-black tracking-[-0.03em]">{t.back}</h2>
         <div className="flex flex-wrap gap-2.5">
-          <a href={APP_URL} className={quietButton} style={{ background: "var(--surface)", color: "var(--ink)" }}>{t.app}</a>
+          <a href={APP_URL} target="_blank" rel="noopener noreferrer" className={quietButton} style={{ background: "var(--surface)", color: "var(--ink)" }}>{t.app}</a>
           <a href={wa(t.againMsg)} target="_blank" rel="noopener noreferrer" className={quietButton} style={{ background: "var(--surface)", color: "var(--ink)" }}>{t.again}</a>
         </div>
       </section>
@@ -251,7 +251,7 @@ function FirstTrip({ c, today, onOpen }: { c: Clinic; today: string; onOpen: () 
           ))}
         </ul>
         <div className="mt-4 flex gap-2.5">
-          {facts.book && <a href={facts.book} target="_blank" rel="noopener noreferrer" className={`${bookButton} flex-1 h-12 text-[16px]`}>{t.book}</a>}
+          {facts.book && <a href={facts.book} {...(facts.own ? {} : { target: "_blank", rel: "noopener noreferrer" })} className={`${bookButton} flex-1 h-12 text-[16px]`}>{t.book}</a>}
           <button onClick={onOpen} className={`${press} h-12 px-5 text-[15px] bg-transparent`} style={{ color: "var(--ink)", border: "1.5px solid var(--line)" }}>{t.details}</button>
         </div>
       </div>
