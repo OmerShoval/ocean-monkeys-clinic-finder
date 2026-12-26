@@ -1,5 +1,5 @@
-// The way back. Someone who came from the home page goes back to the exact spot
-// they left; anyone else (a shared link, a search) gets the home page itself.
+// The way back. Someone who came from the clinics goes back to where they were;
+// anyone else gets the home page, with its opening.
 (() => {
   const back = document.querySelector("[data-back]");
   let from = null;

@@ -1,13 +1,13 @@
 "use client";
 
-import { useLayoutEffect, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { DESTINATIONS, closestDate, closestFirst, wa } from "@/lib/clinics";
 import { fromUsdOf, usd } from "@/lib/trips";
 import { useToday } from "@/lib/today";
 import { useLang } from "@/lib/lang-context";
-import { isReturn, useIntro } from "@/lib/intro";
+import { rewindIntro, useIntro } from "@/lib/intro";
 import { REMOTE_COACHING_URL } from "@/lib/links";
 import { AskButton, HomeAnswers, bookButton } from "@/components/home-answers";
 import { Opening } from "@/components/opening";
@@ -68,33 +68,19 @@ export function HomeView({
   const page = useRef<HTMLElement>(null);
   const phase = useIntro();
   const here = phase === "done";
-  const back = here && isReturn();
-  /** After the opening the page lets the logos land first; coming back home it is just there. */
+  /** After the opening the page lets the logos land first. */
   const [wait] = useState(phase === "done" ? 0 : 0.3);
   const today = useToday();
   const next = useMemo(() => [...DESTINATIONS].sort(closestFirst(today))[0], [today]);
   const clinicsPrice = `${t.from}${usd(Math.min(...DESTINATIONS.map((d) => fromUsdOf(d) ?? Infinity)))}`;
 
-  // Back from the coaching or Saladita page: the exact spot they left. Phones
-  // usually keep the whole page alive; this is for when they do not.
-  useLayoutEffect(() => {
-    const el = page.current;
-    if (!here || !el) return;
-    try {
-      const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-      const top = Number(sessionStorage.getItem("om:top"));
-      sessionStorage.removeItem("om:top");
-      if (nav?.type === "back_forward" && top) el.scrollTop = top;
-    } catch { /* private mode */ }
-    const leave = () => { try { sessionStorage.setItem("om:top", String(Math.round(el.scrollTop))); } catch { /* private mode */ } };
-    window.addEventListener("pagehide", leave);
-    return () => window.removeEventListener("pagehide", leave);
-  }, [here]);
+  // Leaving home readies the opening for the next time.
+  useEffect(() => rewindIntro, []);
 
   const rise = (delay: number) => ({
     initial: { opacity: 0, y: 24 },
     animate: here ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 },
-    transition: back ? { duration: 0 } : { duration: 0.6, delay: delay + wait, ease: EASE },
+    transition: { duration: 0.6, delay: delay + wait, ease: EASE },
   });
   const toTrips = () => document.getElementById("trips")?.scrollIntoView({ block: "start", behavior: "smooth" });
   /** The opening moves these; without it they are simply there. */
@@ -116,9 +102,9 @@ export function HomeView({
           </span>
         </div>
         <h1 className="home-title mt-3 font-black" style={{ lineHeight: 1, letterSpacing: "-0.04em", color: "var(--ink)" }}>
-          <TitleLine text={t.name} show={here} wait={wait} still={back} />
+          <TitleLine text={t.name} show={here} wait={wait} />
           <span style={{ display: "block", fontFamily: "HeeboLine, var(--font-heebo), sans-serif", WebkitTextStroke: "var(--home-stroke) var(--ink)", color: "transparent" }}>
-            <TitleLine text={t.role} show={here} wait={wait} still={back} />
+            <TitleLine text={t.role} show={here} wait={wait} />
           </span>
         </h1>
         <motion.p {...rise(0.15)} className="mt-2 text-[14px] font-bold" style={{ color: "var(--ink-muted)" }}>
@@ -172,14 +158,13 @@ export function HomeView({
 }
 
 /** A line of the title. It is in the page from the start and blurs in once the opening is over. */
-function TitleLine({ text, show, wait, still }: { text: string; show: boolean; wait: number; still: boolean }) {
+function TitleLine({ text, show, wait }: { text: string; show: boolean; wait: number }) {
   const [shown, setShown] = useState(wait === 0);
   useEffect(() => {
     if (!show || shown) return;
     const id = setTimeout(() => setShown(true), wait * 1000);
     return () => clearTimeout(id);
   }, [show, shown, wait]);
-  if (still) return <span className="block">{text}</span>;
   if (!shown) return <span className="block invisible">{text}</span>;
   return <SplitText tag="span" text={text} splitType="words" effect="blur" trigger="load" delay={90} duration={0.8} className="!block" />;
 }

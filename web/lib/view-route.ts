@@ -15,7 +15,7 @@ export const VIEW_HASH: Record<ViewId, string> = {
   calendar:     "#calendar",
 };
 
-const read = (): ViewId => {
+export const currentView = (): ViewId => {
   const { hash } = window.location;
   return (Object.keys(VIEW_HASH) as ViewId[]).find((v) => v !== "home" && VIEW_HASH[v] === hash) ?? "home";
 };
@@ -33,14 +33,14 @@ const subscribe = (cb: () => void) => {
   };
 };
 
-export const useView = () => useSyncExternalStore(subscribe, read, (): ViewId => "home");
+export const useView = () => useSyncExternalStore(subscribe, currentView, (): ViewId => "home");
 
 /**
  * Go to a screen. Moving between home and the clinics is a step back can undo;
  * moving inside the clinics is not, so one "back" always returns home.
  */
 export function openView(next: ViewId) {
-  const now = read();
+  const now = currentView();
   if (now === next) return;
   const url = window.location.pathname + window.location.search + VIEW_HASH[next];
   if (now === "home" || next === "home") window.history.pushState(null, "", url);

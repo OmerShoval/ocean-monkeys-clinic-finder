@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { CircleHelp } from "lucide-react";
 import { BottomNav, type ViewId } from "@/components/bottom-nav";
@@ -12,8 +13,8 @@ import { DestinationSheet } from "@/components/destination-sheet";
 import { Onboarding, type OnboardingMode } from "@/components/onboarding/onboarding";
 import { DESTINATIONS } from "@/lib/clinics";
 import { applyLive, type LiveTrip } from "@/lib/trips";
-import { VIEW_HASH, openView, useView } from "@/lib/view-route";
-import { useIntro } from "@/lib/intro";
+import { VIEW_HASH, currentView, openView, useView } from "@/lib/view-route";
+import { rewindIntro, useIntro } from "@/lib/intro";
 import { LangProvider, useLang } from "@/lib/lang-context";
 
 const ORDER: ViewId[] = ["home", "stage", "destinations", "calendar"];
@@ -122,6 +123,23 @@ function AppShell() {
     return () => window.removeEventListener("pagehide", leave);
   }, []);
 
+  // Phones often bring the whole page back as it was left. Home then starts
+  // over, before its first frame shows, so its opening plays that time too.
+  const [visit, setVisit] = useState(0);
+  useEffect(() => {
+    const again = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      flushSync(() => {
+        rewindIntro();
+        setVisit((n) => n + 1);
+        // A trip left open over home would cover it; over the globe it stays.
+        if (currentView() === "home") { setOpenId(null); setOpenClinicId(undefined); }
+      });
+    };
+    window.addEventListener("pageshow", again);
+    return () => window.removeEventListener("pageshow", again);
+  }, []);
+
   // First time at the globe: let it arrive, then greet. `?welcome` always greets.
   useEffect(() => {
     if (view !== "stage") return;
@@ -161,6 +179,7 @@ function AppShell() {
         >
           {view === "home" && (
             <HomeView
+              key={visit}
               clinicsHref={VIEW_HASH.stage}
               allTripsHref={VIEW_HASH.destinations}
               onTrip={(id, clinicId) => { setOpenClinicId(clinicId); setOpenId(id); }}
