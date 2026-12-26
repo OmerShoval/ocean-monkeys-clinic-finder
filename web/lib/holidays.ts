@@ -83,6 +83,7 @@ export const CLINIC_RANGES = [
   { id: "elsalvador", start: "2026-11-13", end: "2026-11-23", color: "#e06010" },
   { id: "mexico",   start: "2026-11-28", end: "2026-12-15", color: "#c030c0" },
   { id: "mexico2",  start: "2026-12-15", end: "2026-12-26", color: "#e0407a" },
+  { id: "mexico2027", start: "2027-12-05", end: "2027-12-15", color: "#e0407a" },
   { id: "srilanka1", start: "2027-01-14", end: "2027-01-23", color: "#e07820" },
   { id: "srilanka2", start: "2027-01-30", end: "2027-02-08", color: "#4060d8" },
   { id: "nicaragua", start: "2027-05-21", end: "2027-05-31", color: "#14a5a0" },

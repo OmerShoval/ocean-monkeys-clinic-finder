@@ -47,7 +47,7 @@ export async function readPartner(): Promise<LiveTrip[]> {
   try {
     return await Promise.all(
       Object.entries(TRIP_FACTS)
-        .filter(([, f]) => f.page && f.book)
+        .filter(([, f]) => !f.own && f.page && f.book)
         .map(async ([id, f]) => {
           const [page, form] = await Promise.all([read(f.page!), read(f.book!)]);
           // When the page and the form disagree, never promise the lower price.

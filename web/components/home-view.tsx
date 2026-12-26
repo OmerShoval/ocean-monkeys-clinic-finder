@@ -7,7 +7,7 @@ import { DESTINATIONS, closestDate, closestFirst, wa } from "@/lib/clinics";
 import { fromUsdOf, usd } from "@/lib/trips";
 import { useToday } from "@/lib/today";
 import { useLang } from "@/lib/lang-context";
-import { useIntro } from "@/lib/intro";
+import { rewindIntro, useIntro } from "@/lib/intro";
 import { REMOTE_COACHING_URL } from "@/lib/links";
 import { AskButton, HomeAnswers, bookButton } from "@/components/home-answers";
 import { Opening } from "@/components/opening";
@@ -68,11 +68,14 @@ export function HomeView({
   const page = useRef<HTMLElement>(null);
   const phase = useIntro();
   const here = phase === "done";
-  /** After the opening the page lets the logos land first; coming back home it is just there. */
+  /** After the opening the page lets the logos land first. */
   const [wait] = useState(phase === "done" ? 0 : 0.3);
   const today = useToday();
   const next = useMemo(() => [...DESTINATIONS].sort(closestFirst(today))[0], [today]);
   const clinicsPrice = `${t.from}${usd(Math.min(...DESTINATIONS.map((d) => fromUsdOf(d) ?? Infinity)))}`;
+
+  // Leaving home readies the opening for the next time.
+  useEffect(() => rewindIntro, []);
 
   const rise = (delay: number) => ({
     initial: { opacity: 0, y: 24 },
@@ -100,7 +103,7 @@ export function HomeView({
         </div>
         <h1 className="home-title mt-3 font-black" style={{ lineHeight: 1, letterSpacing: "-0.04em", color: "var(--ink)" }}>
           <TitleLine text={t.name} show={here} wait={wait} />
-          <span style={{ display: "block", WebkitTextStroke: "var(--home-stroke) var(--ink)", color: "transparent" }}>
+          <span style={{ display: "block", fontFamily: "HeeboLine, var(--font-heebo), sans-serif", WebkitTextStroke: "var(--home-stroke) var(--ink)", color: "transparent" }}>
             <TitleLine text={t.role} show={here} wait={wait} />
           </span>
         </h1>

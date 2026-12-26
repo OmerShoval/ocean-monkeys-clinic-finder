@@ -304,7 +304,7 @@ function PriceCard({ clinic }: { clinic: Clinic }) {
   return (
     <div className="mt-4 rounded-[22px] p-4" style={{ background: "rgba(255,255,255,0.05)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.07)" }}>
       <div className="flex items-baseline gap-2 flex-wrap">
-        <bdi className="tnum font-black text-[28px] leading-none tracking-[-0.03em]">{usd(facts.usd)}</bdi>
+        <span className="tnum font-black text-[28px] leading-none tracking-[-0.03em]">{facts.own && (he ? "מ־" : "From ")}<bdi>{usd(facts.usd)}</bdi></span>
         <span className="text-[13.5px] font-bold" style={{ color: "rgba(255,255,255,0.75)" }}>{he ? "לגולש, לא כולל טיסה" : "per surfer, flight not included"}</span>
       </div>
       <div className="label mt-4" style={{ color: "rgba(255,255,255,0.6)" }}>{he ? "כלול במחיר" : "Included"}</div>
@@ -320,23 +320,22 @@ function PriceCard({ clinic }: { clinic: Clinic }) {
       <p className="mt-1.5 text-[13.5px] leading-relaxed" style={{ color: "rgba(255,255,255,0.78)" }}>
         {facts.notIncluded.map((l) => l[lang]).join(" · ")}
       </p>
-      {facts.book && clinic.status !== "full" && <BookLink href={facts.book} className="mt-4" />}
+      {facts.book && clinic.status !== "full" && <BookLink href={facts.book} own={facts.own} className="mt-4" />}
     </div>
   );
 }
 
-/** Straight to the trip's own sign-up form. */
-function BookLink({ href, className = "" }: { href: string; className?: string }) {
+/** Straight to the trip's sign-up form, or to the page of Omer's own clinic. */
+function BookLink({ href, own, className = "" }: { href: string; own?: boolean; className?: string }) {
   const { lang } = useLang();
   return (
     <a
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      {...(own ? {} : { target: "_blank", rel: "noopener noreferrer" })}
       className={`flex items-center justify-center w-full rounded-2xl py-4 font-black text-[15.5px] no-underline ${className}`}
       style={{ background: "#fff", color: "#111" }}
     >
-      {lang === "he" ? "להזמנת מקום" : "Book your spot"}
+      {own ? (lang === "he" ? "לעמוד של הסדנה" : "See the clinic page") : lang === "he" ? "להזמנת מקום" : "Book your spot"}
     </a>
   );
 }
@@ -490,12 +489,14 @@ function JoinTab({ clinic }: { clinic: Clinic }) {
       <p className="text-[13.5px] leading-relaxed mt-4 max-w-[300px]" style={{ color: "rgba(255,255,255,0.75)" }}>
         {full
           ? he ? "הטיול מלא כרגע. כתבו לעומר ותיכנסו לרשימת ההמתנה, מקומות מתפנים." : "This trip is full right now. Message Omer to join the waitlist, spots do open up."
+          : facts?.own
+            ? he ? "זו הסדנה שלי. כל הפרטים והמחירים בעמוד שלה, וההרשמה בהודעה אליי." : "This is my own clinic. Its page has every detail and price, and you sign up by messaging me."
           : book
             ? he ? "ההרשמה נפתחת באתר של Ocean Monkeys, השותפים שלי לטיול. יש שאלה לפני? כתבו לי." : "Sign-up opens on the site of Ocean Monkeys, my partners for this trip. A question first? Message me."
           : he ? "ההרשמה דרך וואטסאפ. ההודעה כבר כתובה, רק לשלוח." : "Sign-up is on WhatsApp. The message is already written, just send it."}
       </p>
-      {facts && !full && <div className="tnum mt-3 text-[15px] font-black"><bdi>{usd(facts.usd)}</bdi> <span className="font-bold" style={{ color: "rgba(255,255,255,0.7)" }}>{he ? "לגולש, לא כולל טיסה" : "per surfer, flight not included"}</span></div>}
-      {book && <BookLink href={book} className="mt-5" />}
+      {facts && !full && <div className="tnum mt-3 text-[15px] font-black">{facts.own && (he ? "מ־" : "From ")}<bdi>{usd(facts.usd)}</bdi> <span className="font-bold" style={{ color: "rgba(255,255,255,0.7)" }}>{he ? "לגולש, לא כולל טיסה" : "per surfer, flight not included"}</span></div>}
+      {book && <BookLink href={book} own={facts?.own} className="mt-5" />}
       <a
         href={wa(clinic.waMsg)}
         target="_blank"
