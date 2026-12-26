@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="הליווי מרחוק עם עומר שובל בקצרה: מה מקבלים, מה מצופה, וכמה זה עולה.">
+<title>הליווי בקצרה · Surf Life Book</title>
+<link rel="icon" href="/coaching/logo-256.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=Gveret+Levin&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://web-rho-pied-64.vercel.app/coaching/short">
+<link rel="stylesheet" href="/shared/pages.css">
+<style>
+:root{--paper:#F5EFE3;--cream:#ECE4D2;--card:#FFFBF4;--ink:#1E2652;--slate:#5A6088;--hair:rgba(30,38,82,.14);--sun:#FF6A2B;--hl:#E4521A;--label:#D9480F;--lime:#C6E66A;--mint:#BFEFD9;--sky:#BFD9F2;--butter:#F6DF8C;--peach:#FFCDB4;
+--display:Fredoka,Rubik,-apple-system,"Segoe UI",Arial,sans-serif;--hand:"Gveret Levin",Rubik,sans-serif;--text:Rubik,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--text);padding-bottom:92px}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+.brand{display:flex;align-items:center;gap:10px;font:600 19px var(--display);color:var(--ink);text-decoration:none}
+.brand img{width:34px;height:34px;border-radius:9px}
+.full{font:500 15px var(--text);color:var(--slate);text-decoration:none;border-bottom:1.5px solid var(--hair)}
+.eyebrow{font:400 26px/1 var(--hand);color:var(--label);margin:0 0 6px}
+h1{font:700 clamp(40px,10vw,62px)/1.02 var(--display);margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
+h2{font:700 clamp(28px,6.4vw,38px)/1.1 var(--display);margin:0 0 16px;text-wrap:balance}
+.hl{color:var(--hl)}
+.lead{font-size:19px;color:var(--slate);margin:0 0 22px;max-width:30em}
+section{padding:40px 0}
+.hero{padding-top:18px}
+.film{position:relative;width:min(300px,78vw);aspect-ratio:9/16;margin:6px auto 0;border-radius:34px;overflow:hidden;background:#0d1020;box-shadow:0 24px 50px -18px rgba(30,38,82,.45);border:8px solid #12152b}
+.film video{width:100%;height:100%;object-fit:cover;display:block}
+.filmcap{text-align:center;color:var(--slate);font-size:15px;margin:14px 0 0}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:start;background:var(--card);border:1px solid var(--hair);border-radius:22px;padding:16px 18px}
+.steps .n{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px}
+.steps b{display:block;font:600 19px/1.25 var(--display)}
+.steps span{color:var(--slate);font-size:16px}
+.steps small{display:block;font:600 13px var(--text);color:var(--label);letter-spacing:.02em;margin-bottom:2px}
+.band{background:var(--cream)}
+.no{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.no li{background:var(--card);border-radius:18px;padding:14px 18px;border:1px solid var(--hair)}
+.no b{font:600 18px var(--display);display:block}
+.no span{color:var(--slate);font-size:16px}
+.deal{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.deal div{border-radius:24px;padding:20px}
+.deal .you{background:var(--sky)}.deal .me{background:var(--lime)}
+.deal h3{font:600 20px var(--display);margin:0 0 8px}
+.deal ul{margin:0;padding:0 18px 0 0}
+.deal li{margin:4px 0}
+.price{background:var(--ink);color:#fff;border-radius:30px;padding:28px 24px;text-align:center}
+.price .free{display:inline-block;background:var(--lime);color:var(--ink);font:600 15px var(--display);padding:6px 14px;border-radius:999px;margin-bottom:14px}
+.price h2{color:#fff;margin:0 0 6px}
+.stack{list-style:none;margin:16px 0 20px;padding:0;text-align:start}
+.stack li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.16)}
+.stack b{display:block;font:600 18px/1.25 var(--display)}
+.stack small{display:block;font-size:15px;line-height:1.4;color:#C9CDE6}
+.stack em{flex:none;font:600 15px var(--display);background:rgba(255,255,255,.12);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.stack .all{border:0;padding-top:16px}.stack .all em{background:var(--lime);color:var(--ink);font-size:18px}
+.price .rows{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 18px}
+.price .rows div{background:rgba(255,255,255,.08);border-radius:20px;padding:16px 8px}
+.price .rows b{font:700 44px/1 var(--display);display:block}
+.price .rows span{display:block;margin-top:6px;font-size:15px;line-height:1.35;color:#C9CDE6}
+.price p{margin:0 0 18px;opacity:.85;font-size:16px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--sun);color:#fff;font:600 19px var(--display);padding:16px 30px;border-radius:999px;text-decoration:none;box-shadow:0 10px 24px -10px rgba(255,106,43,.8)}
+.faq details{background:var(--card);border:1px solid var(--hair);border-radius:18px;padding:14px 18px;margin-bottom:10px}
+.faq summary{font:600 18px var(--display);cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:left;color:var(--hl);font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin:10px 0 0;color:var(--slate)}
+.sign{display:flex;align-items:center;gap:12px;margin-top:26px;color:var(--slate)}
+.sign img{width:52px;height:52px;border-radius:50%}
+.bar{position:fixed;inset:auto 0 0 0;background:rgba(245,239,227,.94);backdrop-filter:blur(10px);border-top:1px solid var(--hair);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:14px;z-index:5}
+.bar span{font-size:14px;color:var(--slate)}
+.bar .pill{padding:13px 24px;font-size:17px}
+@media(max-width:520px){.deal{grid-template-columns:1fr}.bar span{display:none}.bar .pill{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="brand" href="/coaching"><img src="/coaching/logo-256.webp" alt="">Surf Life Book</a><a class="full" href="/coaching">לעמוד המלא</a></header>
+
+<section class="hero">
+  <p class="eyebrow">הליווי בקצרה</p>
+  <h1>זה לא רק ניתוח וידאו. <span class="hl">זו שיטה.</span></h1>
+  <p class="lead">שגרה ודרך לימוד שעומר בונה אישית: כל שבוע עוברים את אותו מסלול, מהסרטון ששלחת מהים או מבריכת הגלים ועד הסשן הבא. לא מוסיפים אימונים, נותנים לכל סשן מטרה אחת ברורה.</p>
+  <div class="film"><video src="/coaching/short/film.mp4" poster="/coaching/short/film.jpg" controls playsinline preload="metadata"></video></div>
+  <p class="filmcap">חצי דקה: המסלול של כל שבוע</p>
+</section>
+</div>
+
+<section class="band"><div class="wrap">
+  <p class="eyebrow">השיטה</p>
+  <h2>אותו מסלול, כל שבוע.</h2>
+  <ol class="steps">
+    <li><div class="n" style="background:var(--sky)">🌊</div><div><small>אחרי הסשן</small><b>שולחים את הסרטונים</b><span>מהים או מבריכת הגלים, דרך האפליקציה. כל הסרטונים נשמרים במקום אחד.</span></div></li>
+    <li><div class="n" style="background:var(--lime)">🙌</div><div><small>קודם כל</small><b>מה היה, ומה כבר עובד</b><span>לפני ואחרי, והדברים הטובים שעשית. מתחילים מכאן כדי להיכנס למצב הראש הנכון.</span></div></li>
+    <li><div class="n" style="background:var(--peach)">🎯</div><div><small>ואז</small><b>דבר אחד לעבוד עליו, ואיך מרגישים אותו</b><span>ניתוח אישי בקול של עומר. לא רשימת הערות: דבר אחד מדויק, ואיך הוא אמור להרגיש בגוף.</span></div></li>
+    <li><div class="n" style="background:#D9D6F2">🧘</div><div><small>נבנית על הדבר הזה</small><b>מדיטציה אישית</b><span>נכתבת מתוך הניסיון של איש מקצוע, בדיוק על מה שעובדים עליו עכשיו.</span></div></li>
+    <li><div class="n" style="background:var(--butter)">🛹</div><div><small>בין הסשנים</small><b>בוחרים: שגרת תרגול, או רק מדיטציה לפני הסשן</b><span>כמה מאמץ, כמה גמישות וכמה מורכבות כל שגרה דורשת, הכל תוכנן מראש ורק בשבילך.</span></div></li>
+    <li><div class="n" style="background:var(--mint)">📖</div><div><small>לפני הסשן הבא</small><b>תדריך אישי ומדיטציה</b><span>כמה דקות. נכנסים למים עם מטרה אחת, ואחרי הסשן המסלול מתחיל מחדש.</span></div></li>
+  </ol>
+</div></section>
+
+<section><div class="wrap">
+  <p class="eyebrow">תיאום ציפיות</p>
+  <h2>מה זה <span class="hl">לא.</span></h2>
+  <ul class="no">
+    <li><b>לא רק ניתוח וידאו</b><span>סרטון עם הערות הוא רק חלק אחד. מה שמקדם זה המסלול כולו, שחוזר כל שבוע.</span></li>
+    <li><b>לא עוד אימונים בלו״ז</b><span>אין אימוני כוח ואין תוכנית כושר. העבודה קורית בסשנים שכבר יש.</span></li>
+    <li><b>השגרות בין הסשנים הן בחירה, לא חובה</b><span>רוצים לתרגל ביבשה? יש שגרה שנבנתה בשבילכם. אין זמן? מדיטציה לפני הסשן מספיקה.</span></li>
+    <li><b>לא צריך לחכות לרמה מסוימת</b><span>גלשן חדש, פופ אפ ונפילה: זה בדיוק המידע שעומר צריך. מתחילים מאיפה שנמצאים, לפני שנקבעים הרגלים שאחר כך צריך לפרק.</span></li>
+  </ul>
+  <div class="deal" style="margin-top:22px">
+    <div class="you"><h3>מה מצופה ממך</h3><ul><li>לעבור על התדריך ועל המדיטציה לפני הסשן</li><li>לשלוח סרטון אחרי הסשן</li></ul><p style="margin:10px 0 0">זהו.</p></div>
+    <div class="me"><h3>מה מקבלים מעומר</h3><ul><li>ניתוח אישי בכל שבוע, תשובה תוך יומיים</li><li>תדריך אישי לפני כל סשן</li><li>כל הסרטונים שלך שמורים במקום אחד</li><li>איש מקצוע שמתכנן את ההתקדמות שלך פעם בשבוע</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="price"><div class="wrap">
+  <div class="price">
+    <span class="free">שבוע ראשון חינם</span>
+    <h2>מסלול אחד. הכול בפנים.</h2>
+    <ul class="stack">
+      <li><div><b>ניתוח תנועה אישי</b><small>כל שבוע, בקול של עומר</small></div><em>שווי 450 ₪</em></li>
+      <li><div><b>תוכנית אישית</b><small>עם תדריך ומדיטציה לפני כל סשן</small></div><em>בפנים</em></li>
+      <li><div><b>קורס גלישה</b><small>ליבשה ולמים, לפי מה שעובדים עליו</small></div><em>שווי 1,000 ₪</em></li>
+      <li><div><b>תוכן מקוון שנבחר אישית</b><small>נשאר שלכם לכל החיים</small></div><em>שווי 400 ₪</em></li>
+      <li class="all"><b>שווי כולל</b><em>יותר מ־1,850 ₪</em></li>
+    </ul>
+    <div class="rows">
+      <div><b>99 ₪</b><span>לחודש, במסלול חצי שנתי</span></div>
+      <div><b>120 ₪</b><span>לחודש, חודש בחודש</span></div>
+    </div>
+    <p>מרגישים איך זה לפני שמשהו מתחיל. לא מתאים? מבטלים בהודעה.</p>
+    <a class="pill" href="https://wa.me/message/COL2U5IJP56IB1" target="_blank" rel="noopener" data-track="signup">לכתוב לעומר ולהתחיל</a>
+  </div>
+</div></section>
+
+<section class="faq"><div class="wrap">
+  <h2>שלוש שאלות אחרונות.</h2>
+  <details><summary>כמה זמן זה לוקח בשבוע?</summary><p>כמה דקות לתדריך ולמדיטציה לפני הסשן, דקה לשלוח סרטון, וכמה דקות לצפות בניתוח. את השאר עושים במים, בסשן שכבר תוכנן.</p></details>
+  <details><summary>ים או בריכת גלים?</summary><p>שניהם. הסרטונים מגיעים מהים או מבריכת הגלים, שולחים מה שגלשתם השבוע.</p></details>
+  <details><summary>איך מתחילים?</summary><p>כותבים לעומר, מקבלים גישה לאפליקציה, ושולחים את הסרטון הראשון. השבוע הראשון חינם.</p></details>
+  <div class="sign"><img src="/coaching/omer.png" alt="עומר שובל"><div>עומר שובל · 48 סדנאות גלישה, יותר מ-3,000 ניתוחי וידאו<br><a class="full" href="/coaching">רוצים לראות הכל? לעמוד המלא</a></div></div>
+</div></section>
+
+<div class="bar"><span>שבוע ראשון חינם · 99 ₪ לחודש בחצי שנתי</span><a class="pill" href="https://wa.me/message/COL2U5IJP56IB1" target="_blank" rel="noopener" data-track="signup">לכתוב לעומר ולהתחיל</a></div>
+</body></html>

@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/saladita", destination: "/saladita/index.html" },
       { source: "/coaching", destination: "/coaching/index.html" },
+      { source: "/coaching/short", destination: "/coaching/short/index.html" },
     ];
   },
 };
