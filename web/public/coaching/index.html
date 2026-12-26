@@ -174,11 +174,15 @@ h2{font-size:clamp(42px,8vw,84px);text-align:center}
 .sum b{font-weight:900;font-size:clamp(84px,19vw,116px);letter-spacing:-.06em;line-height:.9}
 .sum span{font-weight:800;font-size:20px}
 .per{text-align:center;font-weight:700;color:var(--mute);font-size:15.5px}
-.inc{list-style:none;margin:22px 0 24px;border-top:1.5px solid var(--line)}
+.inc{list-style:none;margin:0 0 20px}
 .inc li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1.5px solid var(--line);font-weight:800;font-size:17px;line-height:1.25}
-.inc small{display:block;font-weight:600;font-size:14.5px;color:var(--mute);margin-top:2px}
+.inc small{text-wrap:balance;display:block;font-weight:600;font-size:14.5px;color:var(--mute);margin-top:2px}
 .inc em{font-style:normal;flex:none;font-weight:800;font-size:14px;background:#dff1ee;color:#0b3b43;padding:6px 11px;border-radius:999px;white-space:nowrap}
-.inc .all{border:0;padding-top:16px;font-size:19px}.inc .all em{background:#0b3b43;color:#fff;font-size:17px;padding:8px 14px}
+.pay{background:#0b3b43;color:#fff;border-radius:26px;padding:20px 16px 22px;margin-bottom:20px;text-align:center}
+.pay .only{font-weight:900;font-size:24px;letter-spacing:-.02em;margin:0 0 14px}.pay .per{color:#cfe3e2}.pay .pick{background:rgba(255,255,255,.12)}.pay .pick i{background:#fff}.pay .pick button{color:#fff}.pay .pick button[aria-pressed=true]{color:var(--ink)}
+.pay .sum{margin-top:20px}.pay .sum b{font-size:clamp(56px,17vw,104px)}
+.pay .year{margin:14px 0 0;font-weight:800;font-size:17px;line-height:1.35;color:#ffd9c9}
+.inc .all{white-space:nowrap;border:0;padding-top:16px;font-size:23px}.inc .all em{font-size:23px;padding:8px 16px}
 .offer .btn{width:100%}
 .offer .fine{text-align:center;margin-top:12px;font-weight:600;font-size:14.5px;color:var(--mute)}
 
@@ -359,16 +363,20 @@ main [tabindex="-1"]:focus{outline:none}
 <section class="price" id="price"><div class="edge top" data-edge="#f9f8f4"></div><div class="wrap">
   <h2 class="lift"><span class="mask"><span>מחיר אחד.</span></span> <span class="mask"><span class="out">הכול בפנים.</span></span></h2>
   <div class="offer rise">
-    <div class="pick" id="pick"><i></i><button type="button" aria-pressed="true" data-p="99">חצי שנה</button><button type="button" aria-pressed="false" data-p="120">חודש בחודש</button></div>
-    <p class="sum"><b class="num" id="amount">₪99</b><span>לחודש</span></p>
-    <p class="per" id="per">במסלול חצי שנתי</p>
     <ul class="inc">
       <li><div>ניתוח תנועה אישי<small>כל שבוע, בקול של עומר</small></div><em>שווי <span class="num">₪450</span></em></li>
       <li><div>תוכנית אישית<small>עם תדריך ומדיטציה לפני כל סשן</small></div><em>שווי <span class="num">₪600</span></em></li>
       <li><div>קורס גלישה<small>ליבשה ולמים, לפי מה שעובדים עליו</small></div><em>שווי <span class="num">₪1,000</span></em></li>
       <li><div>תוכן מקוון שנבחר אישית<small>נשאר שלכם לכל החיים</small></div><em>שווי <span class="num">₪400</span></em></li>
-      <li class="all"><div>שווי כולל</div><em><span class="num">₪2,450</span></em></li>
+      <li class="all"><div>כל זה שווה</div><em><span class="num">₪2,450</span></em></li>
     </ul>
+    <div class="pay">
+    <p class="only">ואתם משלמים רק</p>
+    <div class="pick" id="pick"><i></i><button type="button" aria-pressed="true" data-p="99">חצי שנה</button><button type="button" aria-pressed="false" data-p="120">חודש בחודש</button></div>
+    <p class="sum"><b class="num" id="amount">₪99</b><span>לחודש</span></p>
+    <p class="per" id="per">במסלול חצי שנתי</p>
+    <p class="year">שנה שלמה עולה <span class="num" id="year">₪1,188</span>.<br>פחות ממה שכל זה שווה.</p>
+    </div>
     <a class="btn sun" data-join data-track="signup">להתחיל שבוע חינם</a>
     <p class="fine">נפתחת הודעה לעומר בוואטסאפ, ומשם מתחילים.</p>
   </div>
@@ -469,7 +477,7 @@ setInterval(()=>{if(inView&&!touched&&!document.hidden)show((cur+1)%V.length)},3
 
 // Price
 $$("#pick button").forEach(b=>b.onclick=()=>{const m=b.dataset.p==="120";$("#pick").classList.toggle("m",m);$$("#pick button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  const el=$("#amount"),from=+el.textContent.slice(1),to=+b.dataset.p,t0=performance.now();$("#per").textContent=m?"בלי התחייבות, חודש בחודש":"במסלול חצי שנתי";
+  const el=$("#amount"),from=+el.textContent.slice(1),to=+b.dataset.p,t0=performance.now();$("#per").textContent=m?"בלי התחייבות, חודש בחודש":"במסלול חצי שנתי";$("#year").textContent=m?"₪1,440":"₪1,188";
   (function f(t){const k=still?1:Math.min(1,(t-t0)/420);el.textContent="₪"+Math.round(from+(to-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)});
 
 // Questions open like water, not like a switch.
