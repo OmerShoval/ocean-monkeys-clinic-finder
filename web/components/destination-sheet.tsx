@@ -14,6 +14,7 @@ import { HOLIDAYS } from "@/lib/holidays";
 import { EVENTS, nightsBetween } from "@/lib/events";
 import { EventMonth, HOLIDAY_COLOR, monthsBetween } from "@/components/event-month";
 import { useLang } from "@/lib/lang-context";
+import { REMOTE_COACHING_URL } from "@/lib/links";
 
 type Tab = "info" | "dates" | "join";
 
@@ -473,6 +474,7 @@ function JoinTab({ clinic }: { clinic: Clinic }) {
         <p className="text-[12px] text-center leading-snug mt-2.5" style={{ color: "rgba(255,255,255,0.5)" }}>
           {he ? "נפתח וואטסאפ עם הודעה מוכנה לעומר, רק לשלוח." : "Opens WhatsApp with a message to Omer ready to send."}
         </p>
+        <RemoteLine />
       </div>
     );
   }
@@ -507,7 +509,22 @@ function JoinTab({ clinic }: { clinic: Clinic }) {
         <MessageCircle className="size-5" />
         {full ? (he ? "הצטרפות לרשימת המתנה" : "Join the waitlist") : (he ? "שאלה לעומר בוואטסאפ" : "Ask Omer on WhatsApp")}
       </a>
+      <RemoteLine />
     </div>
+  );
+}
+
+/** For someone this trip does not suit right now: the other way to start. */
+function RemoteLine() {
+  const { lang } = useLang();
+  const he = lang === "he";
+  return (
+    <p className="w-full mt-4 pt-1.5 text-center text-[13.5px] leading-snug" style={{ color: "rgba(255,255,255,0.65)", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+      {he ? "לא מתאים לך כרגע? " : "Not the right time? "}
+      <a href={REMOTE_COACHING_URL} data-track="digital" className="inline-block py-3 font-bold underline underline-offset-4" style={{ color: "#fff" }}>
+        {he ? "אפשר להתחיל בליווי גלישה מרחוק" : "You can start with remote surf coaching"}
+      </a>
+    </p>
   );
 }
 
