@@ -28,53 +28,53 @@ interface Step {
 const STEPS: Step[] = [
   {
     view: "stage", target: "globe", pad: 10, radius: 999,
-    he: { title: "הגלובוס", body: "גררו כדי לסובב אותו. כל דגל הוא מקום שעומר מלמד בו, ולחיצה על דגל פותחת את הטיולים שם." },
-    en: { title: "The globe", body: "Drag to spin it. Every flag is a place Omer teaches in, and tapping a flag opens the trips there." },
+    he: { title: "הגלובוס", body: "גררו כדי לסובב אותו. כל דגל הוא מקום שעומר מלמד בו, ולחיצה על דגל פותחת את הסדנאות שם." },
+    en: { title: "The globe", body: "Drag to spin it. Every flag is a place Omer teaches in, and tapping a flag opens the clinics there." },
   },
   {
     view: "stage", target: "chips", pad: 8, radius: 30,
-    he: { title: "הטיולים הקרובים", body: "אותם יעדים כרשימה, מהתאריך הקרוב ביותר והלאה. לחיצה מסובבת את הגלובוס ופותחת את היעד. ×2 אומר שיש שם שני חלונות תאריכים." },
+    he: { title: "הסדנאות הקרובות", body: "אותם יעדים כרשימה, מהתאריך הקרוב ביותר והלאה. לחיצה מסובבת את הגלובוס ופותחת את היעד. ×2 אומר שיש שם שני חלונות תאריכים." },
     en: { title: "Coming up next", body: "The same places as a list, from the closest date onward. Tapping one turns the globe and opens it. ×2 means there are two date windows there." },
   },
   {
     view: "stage", sheet: "srilanka", target: "sheet-tabs", pad: 0, radius: 18,
-    he: { title: "כרטיס יעד", body: "שלוש לשוניות: סקירה (הגל, הרמה, הגלשנים), תאריכים, והצטרפות, עם הודעת וואטסאפ מוכנה לעומר. טיול שכבר היה? נרשמים שם מראש לשנה הבאה." },
-    en: { title: "A destination card", body: "Three tabs: Overview (the wave, level, boards), Dates, and Join, with a WhatsApp message to Omer ready to send. Trip already ran? Pre-book next year's there." },
+    he: { title: "כרטיס יעד", body: "שלוש לשוניות: סקירה (הגל, הרמה, הגלשנים), תאריכים, והצטרפות, עם הודעת וואטסאפ מוכנה לעומר. סדנה שכבר הייתה? נרשמים שם מראש לשנה הבאה." },
+    en: { title: "A destination card", body: "Three tabs: Overview (the wave, level, boards), Dates, and Join, with a WhatsApp message to Omer ready to send. Clinic already ran? Pre-book next year's there." },
   },
   {
     view: "stage", sheet: "srilanka", target: "sheet-windows", pad: 6, radius: 22,
-    he: { title: "חלונות תאריכים", body: "ביעד עם כמה טיולים בוחרים כאן את החלון. כל מה שמתחת מתעדכן לפיו." },
-    en: { title: "Date windows", body: "When a place runs more than one trip, pick the window here. Everything below follows it." },
+    he: { title: "חלונות תאריכים", body: "ביעד עם כמה סדנאות בוחרים כאן את החלון. כל מה שמתחת מתעדכן לפיו." },
+    en: { title: "Date windows", body: "When a place runs more than one clinic, pick the window here. Everything below follows it." },
   },
   {
     view: "stage", target: "nav-destinations", pad: 6, radius: 999,
-    he: { title: "כל היעדים", body: "הכפתור הזה מראה את כל הטיולים במקום אחד. בואו נסתכל." },
-    en: { title: "All destinations", body: "This button shows every trip in one place. Let's look." },
+    he: { title: "כל היעדים", body: "הכפתור הזה מראה את כל הסדנאות במקום אחד. בואו נסתכל." },
+    en: { title: "All destinations", body: "This button shows every clinic in one place. Let's look." },
   },
   {
     view: "destinations", target: "filters", pad: 6, radius: 26,
-    he: { title: "סינון", body: "לפי גלשן, כיוון הגל, רמה וסוג הגל. המספר ליד כל סינון אומר כמה טיולים מתאימים." },
-    en: { title: "Filters", body: "By board, wave direction, level and wave type. The number on each one is how many trips match." },
+    he: { title: "סינון", body: "לפי גלשן, כיוון הגל, רמה וסוג הגל. המספר ליד כל סינון אומר כמה סדנאות מתאימות." },
+    en: { title: "Filters", body: "By board, wave direction, level and wave type. The number on each one is how many clinics match." },
   },
   {
     view: "destinations", target: "carousel", pad: 0, radius: 28,
-    he: { title: "מדפדפים", body: "החליקו בין הטיולים. לחיצה על התמונה שבמרכז פותחת את כרטיס היעד." },
-    en: { title: "Browse", body: "Swipe through the trips. Tapping the photo in the middle opens its card." },
+    he: { title: "מדפדפים", body: "החליקו בין הסדנאות. לחיצה על התמונה שבמרכז פותחת את כרטיס היעד." },
+    en: { title: "Browse", body: "Swipe through the clinics. Tapping the photo in the middle opens its card." },
   },
   {
     view: "destinations", target: "nav-calendar", pad: 6, radius: 999,
-    he: { title: "לוח השנה", body: "כל הטיולים לפי תאריך, כדי לראות מה מסתדר עם העבודה והחגים." },
-    en: { title: "The calendar", body: "Every trip by date, so you can see what fits around work and the holidays." },
+    he: { title: "לוח השנה", body: "כל הסדנאות לפי תאריך, כדי לראות מה מסתדר עם העבודה והחגים." },
+    en: { title: "The calendar", body: "Every clinic by date, so you can see what fits around work and the holidays." },
   },
   {
     view: "calendar", target: "cal-trips", pad: 6, radius: 26,
-    he: { title: "כל טיול בצבע שלו", body: "העיגולים הם הטיולים לפי הסדר, עם תאריך ההתחלה. לחיצה פותחת את הפרטים." },
-    en: { title: "Every trip has its colour", body: "The circles are the trips in order, with their start date. Tap one for the details." },
+    he: { title: "כל סדנה בצבע שלה", body: "העיגולים הם הסדנאות לפי הסדר, עם תאריך ההתחלה. לחיצה פותחת את הפרטים." },
+    en: { title: "Every clinic has its colour", body: "The circles are the clinics in order, with their start date. Tap one for the details." },
   },
   {
     view: "calendar", target: "cal-months", pad: 4, radius: 26,
-    he: { title: "הימים", body: "ימי טיול צבועים בצבע הטיול. נקודה סגולה היא חג, כתומה היא אירוע בעולם. לחצו על יום כדי לראות מה יש בו." },
-    en: { title: "The days", body: "Trip days carry the trip's colour. A purple dot is a Jewish holiday, an orange one a world event. Tap a day to see what is on." },
+    he: { title: "הימים", body: "ימי הסדנה צבועים בצבע שלה. נקודה סגולה היא חג, כתומה היא אירוע בעולם. לחצו על יום כדי לראות מה יש בו." },
+    en: { title: "The days", body: "Clinic days carry the clinic's colour. A purple dot is a Jewish holiday, an orange one a world event. Tap a day to see what is on." },
   },
   {
     view: "stage", target: "top-controls", pad: 6, radius: 999,
@@ -344,7 +344,7 @@ export function Tour({
               <button
                 onClick={() => onDone("quiz")}
                 className="flex-1 h-11 rounded-full flex items-center justify-center gap-1.5 text-[13.5px] font-black border-0 cursor-pointer"
-                style={{ background: "var(--coral)", color: "var(--on-night)" }}
+                style={{ background: "var(--coral)", color: "var(--on-coral)" }}
               >
                 <Sparkles className="size-4" />
                 {he ? "תמליצו לי" : "Recommend"}

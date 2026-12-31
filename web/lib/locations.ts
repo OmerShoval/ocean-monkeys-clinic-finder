@@ -64,8 +64,8 @@ export const PROFILES: LocationProfile[] = [
       en: "The first step up from Israel: friendly waves for every kind of board.",
     },
     bestFor: {
-      he: "לטיול גלישה ראשון בחו״ל, ולמי שבונה בסיס.",
-      en: "For a first surf trip abroad, and for building your base.",
+      he: "לסדנה ראשונה בחו״ל, ולמי שבונה בסיס.",
+      en: "For a first surf clinic abroad, and for building your base.",
     },
     levels: ["beginner", "intermediate"],
     sweet: ["beginner", "intermediate"],
