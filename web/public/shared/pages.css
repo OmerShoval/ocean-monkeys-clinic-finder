@@ -13,4 +13,10 @@
 .nav .back:active{transform:scale(.95)}
 .nav.on .back{background:rgba(10,30,36,.08)}
 .nav .side{display:flex;align-items:center;gap:14px}
-@media(max-width:560px){.nav .brand{display:none}}
+/* The same mark on every page, and it always leads home. */
+.nav .brand{display:flex;align-items:center;gap:9px;min-height:44px;text-decoration:none}
+.nav .brand img{height:30px;width:auto;filter:brightness(0) invert(1);transition:filter .4s}
+.nav .brand b{font:400 21px/1 "Bebas Neue",sans-serif;letter-spacing:.08em;padding-top:3px;white-space:nowrap}
+.nav.on .brand img{filter:none}
+@media(max-width:560px){.nav .brand b{display:none}}
+@media(max-width:339px){.nav .brand{display:none}}

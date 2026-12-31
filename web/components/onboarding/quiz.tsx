@@ -253,7 +253,7 @@ function Result({
   const when = prebook
     ? `${prebookSeason(lead, lang)} · ${sizes}`
     : `${he ? lead.datesHe : lead.dates} · ${statusText(lead, today, lang)}`;
-  const whenLabel = prebook ? (he ? "הרשמה מוקדמת פתוחה" : "Pre-booking open") : (he ? "הטיול הבא" : "Next trip");
+  const whenLabel = prebook ? (he ? "הרשמה מוקדמת פתוחה" : "Pre-booking open") : (he ? "הסדנה הבאה" : "Next clinic");
 
   return (
     <div ref={ref}>
@@ -299,7 +299,7 @@ function Result({
           <div className="mt-0.5 text-[13.5px] font-bold leading-snug">{when}</div>
           {isPast(lead, today) && (
             <div className="tnum mt-1 text-[12px] font-medium" style={{ color: "var(--on-night-2)" }}>
-              {he ? `הטיול האחרון כבר היה: ${lead.datesHe}` : `The last trip already happened: ${lead.dates}`}
+              {he ? `הסדנה האחרונה כבר הייתה: ${lead.datesHe}` : `The last clinic already happened: ${lead.dates}`}
             </div>
           )}
         </div>

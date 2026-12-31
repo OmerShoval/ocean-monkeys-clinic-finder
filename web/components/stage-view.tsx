@@ -60,7 +60,7 @@ export function StageView({
         <h1 className="font-black" style={{ fontSize: H1_SIZE, lineHeight: 1, letterSpacing: "-0.04em", color: "var(--ink)" }}>
           <SplitText
             tag="span"
-            text={he ? "בחר את" : "Choose"}
+            text={he ? "בחרו את" : "Choose"}
             splitType="words"
             effect="blur"
             trigger="load"
@@ -71,7 +71,7 @@ export function StageView({
           <span style={{ display: "block", fontFamily: "HeeboLine, var(--font-heebo), sans-serif", WebkitTextStroke: "1.8px var(--ink)", color: "transparent" }}>
             <SplitText
               tag="span"
-              text={he ? "הגל שלך" : "Your Wave"}
+              text={he ? "הגל שלכם" : "Your Wave"}
               splitType="words"
               effect="blur"
               trigger="load"
@@ -88,7 +88,7 @@ export function StageView({
           className="mt-2.5 text-[12px] font-semibold tracking-wide"
           style={{ color: "var(--ink-muted)" }}
         >
-          {he ? "סובב את הגלובוס • לחץ על דגל" : "Spin the globe • tap a flag"}
+          {he ? "סובבו את הגלובוס ולחצו על דגל" : "Spin the globe and tap a flag"}
         </motion.div>
       </div>
 
@@ -135,7 +135,7 @@ export function StageView({
         style={{ paddingBottom: "calc(var(--nav-pad) + 10px)" }}
       >
         <div className="label text-center mb-2" style={{ color: "var(--ink-muted)" }}>
-          {he ? "הטיולים הקרובים" : "Coming up next"}
+          {he ? "הסדנאות הקרובות" : "Coming up next"}
         </div>
         <div data-tour="chips" className="scroll-x" style={{ direction: he ? "rtl" : "ltr" }}>
           <div className="flex gap-2 px-4 mx-auto" style={{ width: "max-content" }}>

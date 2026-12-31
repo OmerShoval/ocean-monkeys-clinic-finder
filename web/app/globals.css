@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "../public/shared/foot.css";
 
 :root {
   /* ── Palette ── */
@@ -15,13 +16,14 @@
   --line:         #e4e2da;
   --line-soft:    #eceae3;
 
-  --coral:        #cc785c;
-  --coral-hover:  #a9583e;
+  --coral:        #ff7a50;
+  --on-coral:     #1d0a03;
+  --coral-hover:  #f0633a;
 
-  /* ── Night surfaces: the same darks the sheets and calendar use ── */
-  --night:        #141414;
-  --night-2:      #1f1f1f;
-  --night-3:      #2a2a2a;
+  /* ── Night surfaces: the deep sea of the coaching and Saladita pages ── */
+  --night:        #0b2a33;
+  --night-2:      #123b46;
+  --night-3:      #1b4a56;
   --night-line:   rgba(255,255,255,0.09);
   --on-night:     #ffffff;
   --on-night-2:   rgba(255,255,255,0.62);

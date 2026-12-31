@@ -23,8 +23,8 @@ function SyncScrollTrigger() {
   return null;
 }
 
-const BG = "#1c1c1c";
-const HEAD = "#262626";
+const BG = "var(--night)";
+const HEAD = "var(--night-2)";
 
 const MONTHS_SEQ = [
   { year: 2026, month: 8  },
@@ -156,7 +156,7 @@ export function CalendarView() {
         <div className="px-5 pb-3" style={{ paddingTop: "max(56px, calc(var(--sat) + 44px))", direction: he ? "rtl" : "ltr" }}>
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
             <h1 className="font-black text-[34px] leading-[1.02] tracking-[-0.04em]">
-              {he ? "לוח אירועים" : "Events Calendar"}
+              {he ? "לוח שנה" : "Calendar"}
             </h1>
             <p className="tnum text-sm font-medium mt-1" style={{ color: "rgba(255,255,255,0.55)" }}>
               {he ? "ספטמבר 2026 – ספטמבר 2027" : "Sep 2026 – Sep 2027"}
@@ -192,7 +192,7 @@ export function CalendarView() {
         {/* Legend */}
         <div className="flex gap-4 px-5 pb-3" style={{ direction: he ? "rtl" : "ltr" }}>
           {[
-            { color: "linear-gradient(90deg,#0e7fa8,#10b870,#e06010,#c030c0)", labelHe: "טיול (צבע לכל טיול)", labelEn: "Trip (own colour)" },
+            { color: "linear-gradient(90deg,#0e7fa8,#10b870,#e06010,#c030c0)", labelHe: "סדנה (צבע לכל סדנה)", labelEn: "Clinic (own colour)" },
             { color: HOLIDAY_COLOR.hebrew, labelHe: "חגים", labelEn: "Jewish holidays" },
             { color: HOLIDAY_COLOR.world,  labelHe: "אירועי עולם", labelEn: "World events" },
           ].map(({ color, labelHe, labelEn }) => (

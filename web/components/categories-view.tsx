@@ -70,7 +70,7 @@ export function CategoriesView() {
             {he ? "יעדים" : "Destinations"}
           </h1>
           <p className="tnum text-sm font-medium mt-1" style={{ color: "var(--ink-muted)" }}>
-            {CLINICS.length} {he ? `טיולים · ${DESTINATIONS.length} יעדים · 2026–2027` : `trips · ${DESTINATIONS.length} destinations · 2026–2027`}
+            {DESTINATIONS.length} {he ? "מקומות שאני מלמד בהם" : "places I teach in"}
           </p>
         </motion.div>
       </div>
@@ -104,7 +104,7 @@ export function CategoriesView() {
       <div className="scroll-y flex-1 min-h-0" style={{ paddingBottom: "var(--nav-pad)" }}>
         {visible.length === 0 ? (
           <div className="text-center py-16 text-sm" style={{ color: "var(--ink-muted)" }}>
-            {he ? "אין טיולים מתאימים" : "No matching trips"}
+            {he ? "אין סדנאות מתאימות" : "No matching clinics"}
           </div>
         ) : (
           <>
@@ -171,14 +171,14 @@ export function CategoriesView() {
                       whileTap={{ scale: 0.96 }}
                       onClick={() => setOpenClinic(current)}
                       data-tour="trip-details"
-                      className="w-full max-w-[300px] rounded-2xl py-3.5 font-black text-[14px] border-0 cursor-pointer"
-                      style={{ background: current.gradient, color: "#fff", boxShadow: `0 10px 26px ${current.accentColor}55` }}
+                      className="w-full max-w-[300px] rounded-full h-[52px] font-extrabold text-[16px] border-0 cursor-pointer"
+                      style={{ background: "var(--coral)", color: "var(--on-coral)" }}
                     >
-                      {he ? "לפרטי הטיול" : "Trip details"}
+                      {he ? "לפרטי הסדנה" : "Clinic details"}
                     </motion.button>
                   </div>
                   <div className="text-[11px] mt-2" style={{ color: "var(--ink-muted)" }}>
-                    {he ? "החלק כדי לדפדף בין היעדים" : "Swipe to browse destinations"}
+                    {he ? "החליקו כדי לדפדף בין היעדים" : "Swipe to browse destinations"}
                   </div>
                 </motion.div>
               </AnimatePresence>

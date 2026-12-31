@@ -12,9 +12,9 @@ import { useLang } from "@/lib/lang-context";
 
 const COPY = {
   he: {
-    trips: "הטיולים הקרובים",
+    trips: "הסדנאות הקרובות",
     tripsNote: "המחיר לגולש, לא כולל טיסה. מקומות ומחירים מתעדכנים כל יום.",
-    soonest: "הכי קרוב",
+    soonest: "הכי קרובה",
     noFlight: "לא כולל טיסה",
     book: "להזמנת מקום",
     details: "כל הפרטים",
@@ -31,23 +31,23 @@ const COPY = {
     trip: "סדנת גלישה",
     tripFor: "למי שכבר גולש לבד ורוצה להשתפר, ללמוד ולחיות גלישה כל יום",
     tripList: ["אני במים איתכם, עם פידבק תוך כדי", "צילום מקצועי וניתוחי וידאו אישיים", "לינה, הסעות והגלים הנכונים. הכול מסודר"],
-    tripGo: "לטיולים הקרובים",
-    remote: "ליווי מרחוק",
+    tripGo: "לסדנאות הקרובות",
+    remote: "ליווי גלישה מרחוק",
     remotePrice: "מ־₪99 לחודש",
     remoteFor: "למי שרוצה להתחייב לתהליך שמשנה את הגלישה, בים או בבריכת הגלים",
     remoteList: ["ניתוח וידאו אישי כל שבוע", "דבר אחד לעבוד עליו, ואיך להרגיש אותו", "תוכנית אישית באפליקציה"],
     remoteGo: "איך זה עובד",
-    back: "כבר גלשת איתי?",
+    back: "כבר גלשתם איתי?",
     app: "כניסה לאפליקציה",
-    again: "מה הטיול הבא?",
+    again: "מה הסדנה הבאה?",
     contact: "רוצים להמשיך?",
-    contactNote: "כתבו לי איפה אתם בגלישה ומה בא לכם. נמצא יחד מה מתאים.",
-    write: "לכתוב לעומר בוואטסאפ",
+    contactNote: "כתבו לי איפה אתם בגלישה, ונמצא יחד מה מתאים.",
+    write: "לכתוב לי בוואטסאפ",
     msg: "היי עומר, הגעתי מהאתר ואשמח להבין מה מתאים לי 🌊",
-    againMsg: "היי עומר, כבר גלשתי איתך ואשמח לשמוע על הטיול הבא 🤙",
+    againMsg: "היי עומר, כבר גלשתי איתך ואשמח לשמוע על הסדנה הבאה 🤙",
   },
   en: {
-    trips: "Next trips",
+    trips: "Next clinics",
     tripsNote: "Price per surfer, flight not included. Places and prices are updated daily.",
     soonest: "Soonest",
     noFlight: "flight not included",
@@ -66,20 +66,20 @@ const COPY = {
     trip: "A surf clinic",
     tripFor: "For people who already surf by themselves and want to improve, learn and live surfing every day",
     tripList: ["Me in the water with you, feedback as you surf", "Pro filming and personal video analysis", "Accommodation, transfers and the right waves. All sorted"],
-    tripGo: "See the next trips",
-    remote: "Remote coaching",
+    tripGo: "See the next clinics",
+    remote: "Remote surf coaching",
     remotePrice: "From ₪99 a month",
     remoteFor: "For people ready to commit to something that changes their surfing, in the sea or the wave pool",
     remoteList: ["A personal video analysis every week", "One thing to work on, and how it should feel", "Your own plan in the app"],
     remoteGo: "How it works",
     back: "Already surfed with me?",
     app: "Open the app",
-    again: "What's the next trip?",
+    again: "What's the next clinic?",
     contact: "Ready to go on?",
     contactNote: "Tell me where you are in your surfing and what you want. We'll find what fits.",
     write: "Message Omer on WhatsApp",
     msg: "Hi Omer, I came from your website and want to find what fits me 🌊",
-    againMsg: "Hi Omer, I've surfed with you before and want to hear about the next trip 🤙",
+    againMsg: "Hi Omer, I've surfed with you before and want to hear about the next clinic 🤙",
   },
 } as const;
 
@@ -87,7 +87,7 @@ const press =
   "inline-flex items-center justify-center rounded-full font-extrabold no-underline cursor-pointer select-none outline-none transition-transform active:scale-[0.97] focus-visible:ring-4 focus-visible:ring-[var(--ink-faint)]";
 const quietButton = `${press} min-h-11 px-5 text-[14.5px]`;
 /** Booking is the one thing on the page that wears this colour. */
-export const bookButton = `${press} border-0 px-5 bg-[var(--coral)] text-[#1a0d08]`;
+export const bookButton = `${press} border-0 px-5 bg-[var(--coral)] text-[var(--on-coral)]`;
 
 /** A question, always one tap away and never louder than booking. */
 export function AskButton({ href, children }: { href: string; children: ReactNode }) {

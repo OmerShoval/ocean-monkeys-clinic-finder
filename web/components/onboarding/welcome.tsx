@@ -18,7 +18,7 @@ const COPY = {
     tourTitle: "תראו לי את האתר",
     tourBody: "סיור של דקה: איפה לוחצים, ומה כל כפתור עושה.",
     quizTitle: "תמליצו לי על יעד",
-    quizBody: "שלוש שאלות על הגלשן, כיוון הגל והרמה, ונתאים לכם טיול.",
+    quizBody: "שלוש שאלות על הגלשן, כיוון הגל והרמה, ונתאים לכם סדנה.",
     skip: "אסתדר לבד",
     close: "סגור",
     lang: "EN",
@@ -29,8 +29,8 @@ const COPY = {
     sub: "Surf clinics around the world. How would you like to start?",
     tourTitle: "Show me around",
     tourBody: "A one-minute tour: where to tap, and what every button does.",
-    quizTitle: "Recommend a trip for me",
-    quizBody: "Three questions about your board, wave direction and level, and we match you a trip.",
+    quizTitle: "Recommend a clinic for me",
+    quizBody: "Three questions about your board, wave direction and level, and we match you a clinic.",
     skip: "I'll look around myself",
     close: "Close",
     lang: "עב",
@@ -162,7 +162,7 @@ export function Welcome({
               className="w-choice group flex items-center gap-4 w-full rounded-[26px] p-4 text-start border-0 cursor-pointer"
               style={{ background: "var(--night-3)", color: "var(--on-night)", boxShadow: "inset 0 0 0 1px var(--night-line)" }}
             >
-              <span className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "var(--coral)", color: "var(--on-night)" }}>
+              <span className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "var(--coral)", color: "var(--on-coral)" }}>
                 <Sparkles className="size-6" strokeWidth={2} />
               </span>
               <span className="flex-1 min-w-0">

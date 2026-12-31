@@ -18,8 +18,8 @@ import { REMOTE_COACHING_URL } from "@/lib/links";
 
 type Tab = "info" | "dates" | "join";
 
-const SHEET_BG = "#1f1f1f";
-const HEAD_BG = "#2a2a2a";
+const SHEET_BG = "var(--night)";
+const HEAD_BG = "var(--night-2)";
 
 /**
  * Dark, app-like popup for one destination: a header, three icon tabs
@@ -334,7 +334,7 @@ function BookLink({ href, own, className = "" }: { href: string; own?: boolean; 
       href={href}
       {...(own ? {} : { target: "_blank", rel: "noopener noreferrer" })}
       className={`flex items-center justify-center w-full rounded-2xl py-4 font-black text-[15.5px] no-underline ${className}`}
-      style={{ background: "#fff", color: "#111" }}
+      style={{ background: "var(--coral)", color: "var(--on-coral)" }}
     >
       {own ? (lang === "he" ? "לעמוד של הסדנה" : "See the clinic page") : lang === "he" ? "להזמנת מקום" : "Book your spot"}
     </a>
@@ -414,7 +414,7 @@ function JoinTab({ clinic }: { clinic: Clinic }) {
 
   if (prebook) {
     const g = GROUPS.find((x) => x.id === group)!;
-    const msg = `שלום עומר, אני רוצה להירשם מראש לטיול ל${place}, ${prebookSeason(clinic, "he")}. קבוצה: ${g.he} (${g.sizeHe}) 🌊`;
+    const msg = `שלום עומר, אני רוצה להירשם מראש לסדנה ב${place}, ${prebookSeason(clinic, "he")}. קבוצה: ${g.he} (${g.sizeHe}) 🌊`;
     return (
       <div className="pt-1">
         <div className="label" style={{ color: clinic.accentColor, filter: "brightness(1.45)" }}>
@@ -427,8 +427,8 @@ function JoinTab({ clinic }: { clinic: Clinic }) {
           {clinic.tba
             ? he ? "התאריכים המדויקים עוד לא נסגרו. נרשמים מראש ושומרים מקום. באיזו קבוצה?" : "The exact dates are not final yet. Pre-book and hold your place. Which group?"
             : he
-              ? `הטיול של ${clinic.datesHe} ${running ? "כבר יצא לדרך" : "כבר היה"}. הבא: ${prebookSeason(clinic, "he")}, תאריך מדויק בהמשך. נרשמים מראש ושומרים מקום. באיזו קבוצה?`
-              : `The ${clinic.dates} trip ${running ? "is under way" : "has already happened"}. Next: ${prebookSeason(clinic, "en")}, exact date to follow. Pre-book and hold your place. Which group?`}
+              ? `הסדנה של ${clinic.datesHe} ${running ? "כבר יצאה לדרך" : "כבר הייתה"}. הבאה: ${prebookSeason(clinic, "he")}, תאריך מדויק בהמשך. נרשמים מראש ושומרים מקום. באיזו קבוצה?`
+              : `The ${clinic.dates} clinic ${running ? "is under way" : "has already happened"}. Next: ${prebookSeason(clinic, "en")}, exact date to follow. Pre-book and hold your place. Which group?`}
         </p>
 
         <div role="radiogroup" aria-label={he ? "סוג קבוצה" : "Group type"} className="grid grid-cols-2 gap-2.5 mt-4">
@@ -490,11 +490,11 @@ function JoinTab({ clinic }: { clinic: Clinic }) {
       <div className="mt-3"><StatusChip clinic={clinic} /></div>
       <p className="text-[13.5px] leading-relaxed mt-4 max-w-[300px]" style={{ color: "rgba(255,255,255,0.75)" }}>
         {full
-          ? he ? "הטיול מלא כרגע. כתבו לעומר ותיכנסו לרשימת ההמתנה, מקומות מתפנים." : "This trip is full right now. Message Omer to join the waitlist, spots do open up."
+          ? he ? "הסדנה מלאה כרגע. כתבו לי ותיכנסו לרשימת ההמתנה, מקומות מתפנים." : "This clinic is full right now. Message me to join the waitlist, spots do open up."
           : facts?.own
             ? he ? "זו הסדנה שלי. כל הפרטים והמחירים בעמוד שלה, וההרשמה בהודעה אליי." : "This is my own clinic. Its page has every detail and price, and you sign up by messaging me."
           : book
-            ? he ? "ההרשמה נפתחת באתר של Ocean Monkeys, השותפים שלי לטיול. יש שאלה לפני? כתבו לי." : "Sign-up opens on the site of Ocean Monkeys, my partners for this trip. A question first? Message me."
+            ? he ? "ההרשמה נפתחת באתר של Ocean Monkeys, השותפים שלי לסדנה. יש שאלה לפני? כתבו לי." : "Sign-up opens on the site of Ocean Monkeys, my partners for this clinic. A question first? Message me."
           : he ? "ההרשמה דרך וואטסאפ. ההודעה כבר כתובה, רק לשלוח." : "Sign-up is on WhatsApp. The message is already written, just send it."}
       </p>
       {facts && !full && <div className="tnum mt-3 text-[15px] font-black">{facts.own && (he ? "מ־" : "From ")}<bdi>{usd(facts.usd)}</bdi> <span className="font-bold" style={{ color: "rgba(255,255,255,0.7)" }}>{he ? "לגולש, לא כולל טיסה" : "per surfer, flight not included"}</span></div>}
