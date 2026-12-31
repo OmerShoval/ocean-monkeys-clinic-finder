@@ -2,7 +2,7 @@
    two other names are. The home page (components/site-foot.tsx) uses it too. */
 .foot{position:relative;background:#0b2a33;color:#c3dad9;padding:44px 20px calc(env(safe-area-inset-bottom) + 104px);text-align:center;font-weight:600;font-size:15px;line-height:1.35}
 .foot a{color:#fff;text-decoration:none}
-.foot .mark{display:inline-flex;align-items:center;gap:10px;min-height:44px;direction:ltr}
+.foot .mark{color:#fff;display:inline-flex;align-items:center;gap:10px;min-height:44px;direction:ltr}
 .foot .mark img{height:32px;width:auto;filter:brightness(0) invert(1)}
 .foot .mark b{font:400 24px/1 var(--font-bebas,"Bebas Neue"),sans-serif;letter-spacing:.08em;padding-top:3px}
 .foot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px;max-width:760px;margin:16px auto 0}
