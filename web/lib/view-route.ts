@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { ViewId } from "@/components/bottom-nav";
+import { CLINICS } from "@/lib/clinics";
 
 /**
  * Which screen is on, kept in the address: no hash is the home page, and each
@@ -34,6 +35,27 @@ const subscribe = (cb: () => void) => {
 };
 
 export const useView = () => useSyncExternalStore(subscribe, currentView, (): ViewId => "home");
+
+/**
+ * A link to one clinic: `/#clinic-<id>` (an id in lib/clinics.ts) opens that
+ * clinic, ready to book, over the home page. Surf Life Book's chat links here,
+ * so an id that is out there must keep working. An unknown one is just home.
+ */
+const CLINIC_HASH = "#clinic-";
+export const linkedClinic = (): string | null => {
+  const { hash } = window.location;
+  if (!hash.startsWith(CLINIC_HASH)) return null;
+  const id = hash.slice(CLINIC_HASH.length);
+  return CLINICS.some((c) => c.id === id) ? id : null;
+};
+export const useLinkedClinic = () => useSyncExternalStore(subscribe, linkedClinic, () => null);
+
+/** The linked clinic was closed: the address is plain home again. */
+export function dropLinkedClinic() {
+  if (!linkedClinic()) return;
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  listeners.forEach((cb) => cb());
+}
 
 /**
  * Go to a screen. Moving between home and the clinics is a step back can undo;
