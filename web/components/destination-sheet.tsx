@@ -27,10 +27,11 @@ const HEAD_BG = "var(--night-2)";
  * destination runs more than one trip.
  */
 export function DestinationSheet({
-  destination, initialClinicId, onClose,
+  destination, initialClinicId, initialTab = "info", onClose,
 }: {
   destination: Destination;
   initialClinicId?: string;
+  initialTab?: Tab;
   onClose: () => void;
 }) {
   const { lang } = useLang();
@@ -38,7 +39,7 @@ export function DestinationSheet({
   const clinics = clinicsOf(destination);
   // Opens on the date that still has room, when one does.
   const [clinicId, setClinicId] = useState(initialClinicId ?? (clinics.find((c) => c.status !== "full") ?? clinics[0])?.id);
-  const [tab, setTab] = useState<Tab>("info");
+  const [tab, setTab] = useState<Tab>(initialTab);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);

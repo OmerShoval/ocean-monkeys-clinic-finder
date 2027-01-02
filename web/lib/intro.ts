@@ -1,11 +1,13 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { linkedClinic } from "@/lib/view-route";
 
 /**
  * The opening on the home page. It plays every time someone lands on home: a
  * first visit, the way back from another page, the home tab. Only people who
- * asked their device for less motion go straight to the page. A tap skips it.
+ * asked their device for less motion, and people who followed a link to one
+ * clinic, go straight to the page. A tap skips it.
  */
 export type IntroPhase = "wait" | "play" | "done";
 
@@ -18,7 +20,7 @@ const set = (next: IntroPhase) => {
   listeners.forEach((cb) => cb());
 };
 const start = (): IntroPhase =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "done" : "play";
+  linkedClinic() || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "done" : "play";
 
 const read = () => (phase ??= start());
 const subscribe = (cb: () => void) => { listeners.add(cb); return () => { listeners.delete(cb); }; };

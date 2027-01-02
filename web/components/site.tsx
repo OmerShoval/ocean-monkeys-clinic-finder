@@ -11,9 +11,9 @@ import { CategoriesView } from "@/components/categories-view";
 import { CalendarView }   from "@/components/calendar-view";
 import { DestinationSheet } from "@/components/destination-sheet";
 import { Onboarding, type OnboardingMode } from "@/components/onboarding/onboarding";
-import { DESTINATIONS } from "@/lib/clinics";
+import { DESTINATIONS, destinationOf } from "@/lib/clinics";
 import { applyLive, type LiveTrip } from "@/lib/trips";
-import { VIEW_HASH, currentView, openView, useView } from "@/lib/view-route";
+import { VIEW_HASH, currentView, dropLinkedClinic, openView, useLinkedClinic, useView } from "@/lib/view-route";
 import { rewindIntro, useIntro } from "@/lib/intro";
 import { LangProvider, useLang } from "@/lib/lang-context";
 
@@ -81,6 +81,8 @@ function AppShell() {
   const [openId, setOpenId] = useState<string | null>(null);
   /** The date picked on the home page, when the sheet should open on that one. */
   const [openClinicId, setOpenClinicId] = useState<string>();
+  /** The clinic a link asked for: it opens by itself, on the tab that books it. */
+  const linked = useLinkedClinic();
   /** The screen on show and the one before it: which way the next one slides in. */
   const [trail, setTrail] = useState<{ view: ViewId; prev: ViewId }>({ view, prev: view });
   if (trail.view !== view) {
@@ -160,7 +162,7 @@ function AppShell() {
 
   const dir = ORDER.indexOf(view) >= ORDER.indexOf(trail.prev) ? 1 : -1;
   const move: Move = { dir, fade: [view, trail.prev].every((v) => v === "home" || v === "stage") };
-  const open = DESTINATIONS.find((d) => d.id === openId);
+  const open = DESTINATIONS.find((d) => d.id === (openId ?? (linked && destinationOf(linked)?.id)));
 
   return (
     <div className="fixed inset-0 overflow-hidden" style={{ background: "var(--canvas)" }}>
@@ -207,7 +209,7 @@ function AppShell() {
           recommendation can open it too. */}
       <AnimatePresence>
         {open && (
-          <DestinationSheet key={open.id} destination={open} initialClinicId={openClinicId} onClose={() => { setOpenId(null); setOpenClinicId(undefined); }} />
+          <DestinationSheet key={open.id} destination={open} initialClinicId={openId ? openClinicId : linked ?? undefined} initialTab={openId ? "info" : "join"} onClose={() => { dropLinkedClinic(); setOpenId(null); setOpenClinicId(undefined); }} />
         )}
       </AnimatePresence>
 
